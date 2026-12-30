@@ -1,6 +1,6 @@
 // 閱讀書架：離線時也能打開。資料由頁面存在這台裝置，這裡只存畫面檔案和看過的書封。
 // 改了 index.html 記得把這裡的版本和 index.html 的 app-version 一起加 1，手機才會自己換新版。
-const CACHE = 'ht-shell-v4', COVERS = 'ht-covers';
+const CACHE = 'ht-shell-v5', COVERS = 'ht-covers';
 const SHELL = ['./', './index.html', './kobo.js', './manifest.webmanifest', './icon-192.png', './icon-180.png',
   'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL.map(u => u.startsWith('./') ? new Request(u, { cache: 'reload' }) : u))).then(() => self.skipWaiting())); });

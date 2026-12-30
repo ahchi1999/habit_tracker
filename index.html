@@ -9,7 +9,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="閱讀書架">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="app-version" content="4">
+<meta name="app-version" content="5">
 <title>閱讀書架</title>
 <script>
 /* 外觀：auto 跟著手機、light、dark，只記在這台裝置；放最前面，開啟時才不會閃一下 */
@@ -551,8 +551,8 @@ const covers = (() => {
     clear() { mem.clear(); for (const k in colors) delete colors[k]; writeLS('ht-colors', {}); return tx('readwrite', s => s.clear()); }
   };
 })();
-const GENRES = ['小說', '散文', '商業理財', '心理勵志', '人文社科', '歷史', '科普', '藝術設計', '生活風格', '旅遊', '漫畫'];
-const PAL = ['#C9DACD', '#EBDCB0', '#EFD3C7', '#C9DAE6', '#DAD0E4', '#E6D3BC', '#D3DDC0', '#EBCFD3', '#C8D8D8', '#E3DACB', '#D5D3E6', '#EFD9B9'];
+const GENRES = ['小說', '散文', '商業理財', '心理勵志', '個人成長', '人文社科', '歷史', '科普', '藝術設計', '生活風格', '旅遊', '漫畫'];
+const PAL = ['#C9DACD', '#EBDCB0', '#EFD3C7', '#C9DAE6', '#EFD9B9', '#DAD0E4', '#E6D3BC', '#D3DDC0', '#EBCFD3', '#C8D8D8', '#E3DACB', '#D5D3E6'];
 const palette = b => { const i = GENRES.indexOf(b.genre); return PAL[i > -1 ? i : hashN(b.genre || b.title) % PAL.length]; };
 const ORN = ['<path d="M4 9c8-6 16 6 24 0"/><circle cx="16" cy="3" r="1.500"/>', '<path d="M16 1v10M16 6c-4 0-6-2-7-4M16 9c4 0 6-2 7-4"/>', '<circle cx="16" cy="6" r="4"/><path d="M3 6h6M23 6h6"/>', '<path d="M3 10l7-7 6 6 5-5 8 6"/>'];
 function bk(b, { tag = 'span', attrs = '', cls = '', inner = '', eager = false } = {}) {

@@ -1,153 +1,254 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="zh-Hant-TW">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#F7F5F0">
+<meta name="theme-color" content="#F3EEE4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#20221F" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<title>習慣手帳</title>
+<meta name="apple-mobile-web-app-title" content="閱讀書架">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="app-version" content="2">
+<title>閱讀書架</title>
+<script>
+/* 外觀：auto 跟著手機、light、dark，只記在這台裝置；放最前面，開啟時才不會閃一下 */
+function setLook(v){
+  const d=v==='dark'||v==='light'?v:'';
+  if(d)document.documentElement.dataset.look=d;else delete document.documentElement.dataset.look;
+  document.querySelectorAll('meta[name=theme-color]').forEach((m,i)=>{m.content=['#F3EEE4','#20221F'][d?+(d==='dark'):i]});
+}
+try{setLook(JSON.parse(localStorage.getItem('ht-look')||'""'))}catch(e){}
+</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
-<meta name="apple-mobile-web-app-title" content="習慣手帳">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@500&display=swap">
+<link rel="preconnect" href="https://gshfghsnypgvhrmjkdit.supabase.co" crossorigin>
 <style>
+/* 數字字型 Dosis（SIL OFL 1.1，github.com/googlefonts/dosis-vf），只留數字和符號，其他文字用手機內建字型 */
+@font-face{font-family:"XN";font-weight:400 900;src:url(data:font/woff2;base64,d09GMgABAAAAAAvMAA4AAAAAGFgAAAtxAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAG4NMHIF6BmA/U1RBVCoAYhEICqAQmW8BNgIkA4EkC1QABCAFhAYHIBvsEyMDtZGT6ojinwk2kYkr/EEzY5bFKqUUcsOKViMH//O2g4c9OFjsGmkZ/WyEJLM/T9vq/WGGmEgqhlYxKRGMEXRNPIwtVm/PiNqrLq8r5fn/vzf3ve+P+AgNUFYs3WvV0jkAlBWKyFDKmVzT5OqSqyvrASkC4QAfCmoKjfnpud1D0RFy3pUbv/llnj0umUwNKoRkKupXa5+23+7NXYjKMwsD6BJhY8xM529le+GI5oj2/xCxJZ2KUAxCIpRP+fgYF6NOy1Tk2TYkNHMExa9vzj/k/jXT9I7lFNQgtt8yjOl4AQJAciqGVlbbe0ALBwCbmxAAdHWyMANaAAgAgsNoYRQkDA8AoJgdRgXBucg8vBAXAoIAYDCIBwZBEB8cAFOtdVnG4n3tTTc7z3n26NUrDWEgKgQ1LRLFRebm4RWghuVLqvyLoKLNY8j8g8o7NLB8T5V/4PmHOv/Q5lVk/kLlE1ooP7BJiNxJk1To8qPgbx0Sd3hEbcDfsPyEX3VLtPmdDuFP9acWaIVaiSef8x43C+QjOCr/cJEiy4ju/EwH0yIvYvyB+3G/XEXjVbxa/TDE9WWw/AqHIwjUCNp82PCvXlFAX5DPebyNtw/+Utj4l4rOX5Z0sONh/8uwCeivb5engYVDeDZ4FddRw6EBWsgJt1vRTlHESazwqk4qbrqTclRg2HpoXZ5PsNu5Zk5ePDMjIhk31SomfWxxPdCG6AYHIAVwIIuo07QquFwxSpW1sY7DzfB6qXcgAPYR+gG0XRvtCpfNbcqLwGaO/OSdtazl6uFB8lzCVZsSwI98NwenAgD02e8AkOFQWAugf36MHXZ3NraEAABg1gVopinQAqjsY5XbqrgOAPT0eVWczK9M1Vza3AQg8wkph7yaVb/0zdeziHYzlA0KTK/IJYwhwFmAwmd0JWFALJx+OsPjyA0AQDCFgOWpYAYUYuSd37a3CcHhwQREUyCylvKGUKSAdTlZ+mzzlNQUWodv8l7lTuEGAsvWanWywLPbDJ5/WlZYB6EkLcuIIlQIR0+zDpwAIK+iaEEA9CMbGMr6bkLg/JVlnM0GNNdrJqv3+iXy3G+xwC7CvuV5hEqOQknCqjyYV0vR5taaiRaRx8im6iFqM3d9HVBSBme2yTIZkXkd3hbI4KygTziy+w67TSkGNUVO+63exItKU61zw2VhA1ADZeAI8Su3SL5KJ0+gXGXE6uesKQOACdMLcHmanXctjgxWZUuE0N+Brz9boxUtKhCH2CEjRYtENOkiVHR4KBZKKJYnp3qtgY1pe4NQ2g8YmoPwnJmvAs6p+uR9U51/9xF5TnY68Ih5w8aSWS5YzrLJe9aizHeQbP1rhLlDzQKzOjV3BEHHU5yKunkC6Zp4qTvUZrNaKYjsl9zk/mh2GjRWr4/HecA5qt8eRkVnJAxn8+CEYFSsm9X6Qn7y3XwnnkTEbrsB7+EtTwWAq/fDLdQXadmKGQPFHxaFMQo3wbVbu94olIyERtP6NaWwks9aCmxCiXcOWCrnFp8Q93ogIV+1QbeF4yy79T98Yo6v+g3gaNmcOZc6MMeAIvecuFccltzwiq9a4AG9UUXxlE30M01voPrk3bSrULVPugJYpnm0aE/EIHy9vDV+xPMPjhHbAt6k2wkUPMQrdckSyjExVi4MzmCWTBuzeiZfVCaBpzMIKGdupeI58GwmDbsyBc7N/q2JfosdBrrzYcBIgaKkUMulhm2HKUj+nSUYmiudJ2flwJabru/hD9u0H59H0E+4fjF/Oa8ORbcevG8QCxH8Fbx+Iz29N9rQ87fzRKhRe4NoSM1fLugvSk/KDTdAIOqGQ8n+Tm/n0M+aurqRT1puVtuX+D7tTX+fSLzvHdT3waZHQnGo5zKCT/L0bUeMDjY8phNeEs4QELSzGN9fWNrQWtOdbKkuqw9aZjd3im6McE9ajWd54pUdfaF4sr8iuaM6Vrq1pbGrqjnyiSPgZ1slqZ2FXzrZ7eo+3mnrt8ldBv77O5931l5TL1Wny+PS35zwl+j68MKSyrIK5/6r5/JSk8O0uiyZk592yjWpne5INl1XtE3ZqGpRpL2qd48WQaceCQf/JkRFIuT78d0Tj2PIdYFRVz1/zqnHSJxez0nHhEVWEjvY8MECgt+6eagikit13GJ2N4n2L3vkxL/1kvJf5Um2gKghCSPnuoQqFP4VxX+FL5iHdipDwVRvVspV7zNUBKKETuqNVPePhuoTXc7uC13WBauBN9l/b5Sr/k8fcEKzpbBqly++o0PM9M9Uuz3xXkZofLMqpkQVa+Y7EDD+2yCnaxX/qv1ub05lMHzCnc08Jg7ynzGj9MY0rT0RcKJuuCCVb6WzSt5zYbhNUaLZvDuZd3JHX7MSaTsxXJPP0q3J/HBBzfbEB/Wi8m2i8l9FzCg1sdHyjniso7ysIxbvAIyIlG4cdIjF4DIXKbXrfkWJ3jVS/UOhOoUbal5bci2uxOqsmf8Sld9lhMYv4Zhrk/St3NhPoYZbCa6Vpy4/fHy44baO+DfvGmXyemkXAymyl4xad64sbTNy1zuNr5pJRWTLjHLoSNlzdbnHkxmZy/LsZbqXGfoVHZyDld5wnVH4WzS9w1A/5iXPVw7SmXbQF5PURRv7/Oi23mLRj91A0e/rLc8K+omZ8nimMO46cOdVhJsM9bwOcyZP1x5Pfktr4kf/sVOrpS6gCd/8Uy1ROs9weTpqp25l6Fd19lo6D5dhyWw4pSnMfXXkl+5IQygeO14g4v7yyK9yhZpUNny0w+GknNYu5HUDh/0e8y1m821my9TrRWGkm83T1tJBDfkSqZ0eTJcO6ah28sdVzEOym/UszP2XXLn0lpRPXyKaXqCxj+0ui4t0Uo5t4gM0iRPM4QH6ZuoShr6UOkzTXR54LFxEFkefgM+c8ChPxM/5zXtAITnFcu1kl66GfoHs09XqVnee/n8r7PYI21htYPb9gw3cZYIuPvNOohB2EVbJbBGtZo/F7IVsH30Ao/H3/F4sWjxmc4VVZTu7Qhf8HP49UNyddwM3an6EK5CkQg5ndz7KdrCgUn4FJkI7dK4H+/yNFvqpLpo+rLig6xsqbdvjVsrLXfWTGZPXQdppqpi0HXQU/7dInu3j6Bdudj/zj+LKurZEeodGcqRHV0KfdeSHRfLafutlB99+yS2HWO2n3Q7v7RQv4ZaWaO+wtMhcLuqXmcXF8P4ivMQCvOSJfL3oYlW2MnNa5vtlqoJPxEpOK4k9sdthd57mtDuc9NVMv3Fq0mxuyYDraI/eG4bqku1zau8dfMI/r/+Jlc/+IQABPIAggzsAaNDVT6eYLKF7pQ71qYNilRhn5of6bj5tTnGxNFcp9zOlV2ps9AbV/6YAZN7rQwb2hiPJVjJIEEfDpAzqeFjEIBBEgnj32yEAKod+/foq2c3dLrUK1ZcA4I3l9BIAwBc7Z5VlPZdM4YEBgBoGAACB3zvZrtDKRSC3T1lYC0LtFy4KNPU9R/3HVB/C6geGtgrXJwxNgq+tgnUatlJslWGqCopaWtyB1JjwsoYqJ7km6+1A9mXIEWTrU8IAJ1NfQ/H8UVru3H/9ne4gu5NcH5HqTMF6RdCTAJuBXPewDQrcUxc3BKDQJI1DEExCFVhJOuB9i0kHAJf5dDsEsXtyCIZ19xCVsKP2xy2HEKxmRA1V12BWnH00BEDjXwMigAfQbdi0cWmzpgzZbti4UWOWnoyPOGdRUlmyaNBCReZa70WlMk4mpWYt+O3K7GWLdg1m9RdfVBIC28IFm9+dNUMWUapcufD7+CktsnLqdx8RXRWjltf5/Rbspy5LJiybs26B34qysHIVu0LWk2N4BxzJERWzJmA4eLb1lkVhvmx18AKB7Kjxc8WygZkZNGtapxtmM1OGjTBn+c4vM8ROVnBjIZXbgjbPEwYAAAA=) format("woff2")}
+/* 用色原則：和小荷包同一個家，細線插畫、白色是可以按的；這裡主色換成灰綠，彩度都壓低、圓角和陰影放大一點 */
 :root{color-scheme:light dark;
---bg:light-dark(#F7F5F0,#171A18);--surface:light-dark(#FFFFFF,#212623);--surface-2:light-dark(#EFECE5,#2B312E);
---ink:light-dark(#2B2E2C,#EEF1EE);--ink-2:light-dark(#6A6F6B,#AEB7B1);--line:light-dark(#E6E2DA,#363D39);
---accent:light-dark(#3D6B5A,#93C8B3);--on-accent:light-dark(#FFFFFF,#10241C);--accent-soft:light-dark(#E2EEE8,#243A31);
---amber:light-dark(#A86A2C,#E6B67F);--amber-soft:light-dark(#F6EADB,#3A2F22);--rose:light-dark(#A8545E,#E9A3AB);--rose-soft:light-dark(#F6E5E2,#43292C);
---sky:light-dark(#4A6890,#A7C1E3);--sky-soft:light-dark(#E4EBF4,#26313F);
---r-sm:10px;--r-md:14px;--r-lg:20px;--r-pill:999px;
---shadow:0 1px 2px light-dark(#2b2e2c14,#0006),0 4px 14px light-dark(#2b2e2c0d,#0004);
---float:0 6px 20px light-dark(#3d6b5a40,#0008)}
+--bg:light-dark(#F3EEE4,#20221F);--card:light-dark(#FBF8F2,#2A2D29);--white:light-dark(#FFFFFF,#383C36);
+--soft:light-dark(#E9E3D6,#3A3E38);--trk:light-dark(#E6DFD1,#171917);--pick:light-dark(#FFFFFF,#4A5048);--line2:light-dark(#E3DCCD,#3D423B);
+--line:light-dark(#7D776A,#A7A395);--ink:light-dark(#36352F,#F0EDE4);--sub:light-dark(#696459,#B6B2A6);
+--sage:light-dark(#56745F,#55745F);--sagei:light-dark(#4B6754,#A9C9B2);--sages:light-dark(#DDE7DC,#33402F);--bar:light-dark(#7F9F88,#87AB91);
+--t1:light-dark(#CADACC,#506B57);--butter:light-dark(#EBDCB0,#7E7149);--blush:light-dark(#EFD3C7,#7D5C50);--sky:light-dark(#C9DAE6,#3C5163);--lilac:light-dark(#DAD0E4,#5C5268);
+--moon:#EBDCB0;--acc:light-dark(#A5503B,#F0AE98);
+--back:light-dark(#EADFCB,#2B2925);--back2:light-dark(#E2D5BD,#25231F);--board:light-dark(#DCC6A2,#574B3B);--edge:light-dark(#C9AF86,#443A2D);--wood:light-dark(#D3BC96,#4C4133);
+--sh:0 1px 2px light-dark(#5a4f3a12,#0004),0 6px 20px light-dark(#5a4f3a12,#0003);
+--num:"XN",-apple-system,"PingFang TC",sans-serif;--ease:cubic-bezier(.2,.8,.25,1)}
+:root[data-look=light]{color-scheme:light}:root[data-look=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%;margin:0;overscroll-behavior:none}
-body{background:var(--bg);color:var(--ink);font:15px/1.5 "Noto Sans TC",system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html,body{min-height:100%}
+html.lock,html.lock body{overflow:hidden}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Noto Sans CJK TC","Microsoft JhengHei",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;-webkit-font-smoothing:antialiased}
 button,input,select,textarea{font:inherit;color:inherit}
-button{cursor:pointer;border:0;background:none;padding:0}
+button{cursor:pointer;border:0;background:none;padding:0;touch-action:manipulation;-webkit-user-select:none;user-select:none}
 button:disabled{opacity:.5;cursor:default}
-:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
-.app{max-width:480px;margin:0 auto;min-height:100%;padding:calc(20px + env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) calc(110px + env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));display:flex;flex-direction:column;gap:18px}
-h1{font-size:26px;line-height:34px;margin:0;font-weight:700}
-h2{font-size:17px;line-height:24px;margin:0;font-weight:700}
-h3{font-size:15px;line-height:22px;margin:0;font-weight:700}
-.cap{font-size:13px;line-height:18px;color:var(--ink-2)}
-.lab{font-size:12px;line-height:16px;font-weight:500;color:var(--ink-2)}
-.num{font-size:22px;line-height:28px;font-weight:700;font-variant-numeric:tabular-nums}
-.row{display:flex;align-items:center;gap:10px}
-.between{justify-content:space-between}
-.grow{flex:1}
+a{color:inherit;touch-action:manipulation}
+:focus-visible{outline:2px solid var(--sagei);outline-offset:2px}
+[hidden]{display:none!important}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.app{max-width:520px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 14px) max(18px,env(safe-area-inset-right,0px)) calc(126px + env(safe-area-inset-bottom,0px)) max(18px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:18px}
+h1{font-size:27px;line-height:1.3;margin:0;font-weight:600;letter-spacing:.02em}
+h2{font-size:18px;line-height:1.4;margin:0;font-weight:600}
+h3{font-size:16px;line-height:1.4;margin:0;font-weight:600}
+.cap{font-size:14px;line-height:1.5;color:var(--sub)}
+.lab{font-size:14px;line-height:1.4;color:var(--sub)}
+.row{display:flex;align-items:center;gap:10px}.between{justify-content:space-between}.grow{flex:1}
 .stack{display:flex;flex-direction:column;gap:10px}
-.card{background:var(--surface);border-radius:var(--r-lg);padding:16px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:12px}
-.card.soft{background:var(--accent-soft);box-shadow:none}
-.card.amber{background:var(--amber-soft);box-shadow:none}
-.hc-head{display:flex;align-items:center;gap:12px}
-.hc-head .t{flex:1;display:flex;flex-direction:column}
-.ico{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;flex:none;background:var(--accent-soft);color:var(--accent)}
-.ico.amber{background:var(--amber-soft);color:var(--amber)}.ico.sky{background:var(--sky-soft);color:var(--sky)}.ico.rose{background:var(--rose-soft);color:var(--rose)}
-.done-badge{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:500;padding:3px 10px;border-radius:var(--r-pill);background:var(--accent);color:var(--on-accent)}
-.done-badge .i{width:14px;height:14px;stroke-width:2.4}
-.tag{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:500;padding:3px 10px;border-radius:var(--r-pill);background:var(--surface-2);color:var(--ink-2)}
-.tag.on{background:var(--accent-soft);color:var(--accent)}
-.btn{min-height:44px;padding:10px 18px;border-radius:var(--r-pill);font-weight:500;border:1px solid var(--line);background:var(--surface);display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;color:var(--ink)}
-.btn.primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
-.btn.soft{background:var(--accent-soft);color:var(--accent);border-color:transparent}
-.btn.ghost{border-color:transparent;background:transparent;color:var(--ink-2)}
-.btn.danger{color:var(--rose);border-color:transparent;background:transparent}
-.btn.wide{width:100%}
-.btn.sm{min-height:36px;padding:6px 14px;font-size:14px}
+.card{background:var(--card);border-radius:26px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:46px}
+.top a.cap{display:inline-flex;align-items:center;gap:1px;text-decoration:none;min-height:28px}.top a.cap .i{width:15px;height:15px}
+.sec{display:flex;flex-direction:column;gap:12px;margin-top:10px}
+.rb{flex:none;width:44px;height:44px;border-radius:50%;background:var(--white);box-shadow:var(--sh);display:grid;place-items:center;text-decoration:none;color:var(--ink)}
+/* 按鈕、膠囊、欄位 */
+.btn{min-height:48px;padding:10px 20px;border-radius:99px;font-weight:600;background:var(--white);box-shadow:var(--sh);display:inline-flex;align-items:center;justify-content:center;gap:7px;text-decoration:none;color:var(--ink)}
+.btn.primary{background:var(--sage);color:#fff;box-shadow:none}
+.btn.soft{background:var(--sages);color:var(--sagei);box-shadow:none}
+.btn.ghost{background:none;box-shadow:none;color:var(--sub);font-weight:500}
+.btn.danger{color:var(--acc);background:none;box-shadow:none}
+.btn.wide{width:100%}.btn.sm{min-height:44px;padding:6px 16px;font-size:15px}
 .btns{display:flex;gap:8px;flex-wrap:wrap}.btns>.btn{flex:1}
+.btn,.rb,.chip,.bk,.sp,#fab,.pile{transition:transform .2s var(--ease),background-color .2s,opacity .2s}
+.btn:active,.rb:active,.chip:active,#fab:active{transform:scale(.96)}
 .chips{display:flex;gap:8px;flex-wrap:wrap}
-.chips.scroll{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -20px;padding:0 20px}
-.chip{flex:none;min-height:36px;padding:6px 14px;border-radius:var(--r-pill);border:1px solid var(--line);background:var(--surface);font-size:14px;font-weight:500;color:var(--ink);display:inline-flex;align-items:center;gap:4px;cursor:pointer}
-.chip.on,.chip:has(input:checked){background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.chips.scroll{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -18px;padding:2px 18px}.chips.scroll::-webkit-scrollbar{display:none}
+.chip{flex:none;min-height:44px;padding:7px 16px;border-radius:99px;background:var(--card);font-size:15px;display:inline-flex;align-items:center;gap:5px;cursor:pointer}
+.sheet .chip{background:var(--white)}
+.chip.on,.chip:has(input:checked){background:var(--sage);color:#fff;font-weight:600}
+.chip:has(:focus-visible){outline:2px solid var(--sagei);outline-offset:2px}
 .chip input{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px}
-.chip .i{width:14px;height:14px}
-.lr{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);width:100%;text-align:left}
-.lr:last-child{border-bottom:0}
-.lr .t{flex:1;display:flex;flex-direction:column}.lr .t b{font-weight:500}
-.lr .v{font-variant-numeric:tabular-nums;color:var(--ink-2);font-size:14px}
-.bar{height:8px;border-radius:var(--r-pill);background:var(--surface-2);overflow:hidden}
-.bar i{display:block;height:100%;border-radius:inherit;background:var(--accent);transition:width .3s}
-.quote{font-family:"Noto Serif TC",serif;font-size:17px;line-height:1.75;margin:0;padding:4px 0 4px 14px;border-left:3px solid var(--amber);white-space:pre-wrap}
-.quote.sm{font-size:15px;line-height:1.7}
-.note{font-size:13px;color:var(--ink-2);background:var(--surface-2);border-radius:var(--r-md);padding:10px 12px;white-space:pre-wrap}
-.empty{text-align:center;padding:24px 12px;color:var(--ink-2)}
-.dayhead{display:flex;align-items:center;gap:6px}
-.dayhead .nav{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:var(--ink-2)}
-.rot90{transform:rotate(90deg)}.rot-90{transform:rotate(-90deg)}
-.back{display:inline-flex;align-items:center;gap:4px;color:var(--ink-2);font-size:14px;min-height:36px;text-decoration:none;align-self:flex-start}
-.week{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
-.week .d{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;color:var(--ink-2)}
-.dot{width:22px;height:22px;border-radius:50%;background:var(--surface-2);display:grid;place-items:center;color:var(--on-accent)}
-.dot.on{background:var(--accent)}.dot.part{background:var(--accent-soft);color:var(--accent)}
-.dot .i{width:13px;height:13px;stroke-width:2.6}
-.dot.today{outline:1.5px solid var(--accent);outline-offset:1px}
-svg.chart{width:100%;height:auto;display:block;overflow:visible}
-svg.chart text{font-size:11px;fill:var(--ink-2);font-family:inherit}
-.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.stat{background:var(--surface-2);border-radius:var(--r-md);padding:10px;display:flex;flex-direction:column;gap:2px}
-.stat b{font-size:18px;line-height:24px;font-variant-numeric:tabular-nums}
-.timer{display:flex;flex-direction:column;align-items:center;gap:10px;padding:6px 0}
-.timer .big{font-size:56px;line-height:64px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:1px}
-.hl{display:flex;flex-direction:column;gap:8px;padding:14px 0;border-bottom:1px solid var(--line)}
-.hl:last-child{border-bottom:0}
-.hl .acts{display:flex;gap:4px;align-items:center}
-.hl .acts button{width:36px;height:36px;display:grid;place-items:center;border-radius:50%;color:var(--ink-2)}
-.hl .acts button.star-on{color:var(--amber)}
-.star-on svg{fill:currentColor}
-.book{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);width:100%;text-align:left;text-decoration:none;color:inherit}
-.book:last-child{border-bottom:0}
-.book .spine{width:34px;height:46px;border-radius:4px 8px 8px 4px;background:var(--amber-soft);color:var(--amber);display:grid;place-items:center;flex:none}
-.book .t{flex:1;display:flex;flex-direction:column}.book .t b{font-weight:500}
-.imp-row{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
-.imp-row:last-child{border-bottom:0}
-.imp-row input[type=checkbox]{width:20px;height:20px;margin-top:3px;accent-color:var(--accent);flex:none}
-.imp-row .t{flex:1;display:flex;flex-direction:column;gap:2px}
-.imp-row .txt{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
-.imp-row.off .txt{color:var(--ink-2);text-decoration:line-through}
-.photo{width:100%;max-height:260px;object-fit:cover;border-radius:var(--r-md);background:var(--surface-2);display:block}
-.thumb{width:56px;height:56px;object-fit:cover;border-radius:10px;background:var(--surface-2);flex:none}
-.field{display:flex;flex-direction:column;gap:6px}
-.field input,.field select,.field textarea{background:var(--surface-2);border:1px solid transparent;border-radius:var(--r-md);padding:12px 14px;font-size:16px;min-height:48px;width:100%}
-.field textarea{min-height:80px;resize:vertical}
-.field textarea.big{min-height:150px}
-.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--accent)}
-.field input:not([type=checkbox]):not([type=file]),.field select{-webkit-appearance:none;appearance:none;display:block;max-width:100%;line-height:22px;margin:0}
-.field input[type=date],.field input[type=time]{text-align:left}
-.field input::-webkit-date-and-time-value{text-align:left;min-height:22px;margin:0}
-.field input[type=file]{padding:10px;font-size:14px}
-.search{position:relative}.search .i{position:absolute;left:14px;top:14px;color:var(--ink-2)}
-.search input{padding-left:42px}
-.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
-.check-row{display:flex;align-items:center;gap:10px;min-height:44px}
-.check-row input{width:20px;height:20px;accent-color:var(--accent)}
-nav.tabbar{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:480px;background:var(--surface);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding:6px 8px calc(8px + env(safe-area-inset-bottom));z-index:5}
-.tab{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;line-height:16px;font-weight:500;color:var(--ink-2);min-height:52px;justify-content:center;text-decoration:none}
-.tab[aria-current=page]{color:var(--accent)}
-.scrim{position:fixed;inset:0;background:#1a1f1c80;z-index:10;display:none}
-.sheet{position:fixed;left:50%;transform:translate(-50%,100%);bottom:0;width:100%;max-width:480px;max-height:calc(100dvh - 16px - env(safe-area-inset-top));overflow:auto;background:var(--surface);border-radius:24px 24px 0 0;padding:10px 20px calc(24px + env(safe-area-inset-bottom));z-index:11;visibility:hidden;transition:transform .25s ease,visibility 0s linear .25s;overscroll-behavior:contain;display:flex;flex-direction:column;gap:14px}
+.chip .i{width:15px;height:15px}
+.seg{display:flex;gap:3px;background:var(--trk);border-radius:99px;padding:3px}
+.seg button{flex:1;min-height:42px;padding:0 14px;border-radius:99px;color:var(--sub);font-size:15px;white-space:nowrap;transition:background-color .2s}
+.seg button.on{background:var(--pick);color:var(--ink);font-weight:600;box-shadow:var(--sh)}
+.field{display:flex;flex-direction:column;gap:5px}
+.field>.lab{padding-left:4px}
+.field input,.field select,.field textarea{background:var(--white);border:0;box-shadow:inset 0 0 0 1px var(--line2);border-radius:16px;padding:12px 15px;font-size:16px;line-height:1.5;min-height:50px;width:100%;transition:box-shadow .16s;-webkit-appearance:none;appearance:none}
+.field textarea{min-height:88px;resize:vertical;field-sizing:content}.field textarea.big{min-height:150px}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;box-shadow:inset 0 0 0 1.8px var(--bar)}
+.field input::-webkit-date-and-time-value{text-align:left;min-height:24px}
+.field input[type=file]{padding:11px;font-size:15px}
+.field select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%238a8578' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6.5l4 4 4-4'/%3E%3C/svg%3E");background-position:right 12px center;background-size:16px;background-repeat:no-repeat;padding-right:34px;text-overflow:ellipsis}
+::placeholder{color:light-dark(#807A6D,#9A968B);opacity:1}
+.search{position:relative}.search>.i{position:absolute;left:16px;top:15px;color:var(--sub)}.search input{padding-left:44px;border-radius:99px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.check-row{display:flex;align-items:center;gap:10px;min-height:44px}.check-row input{width:20px;height:20px;accent-color:var(--sage)}
+.note{font-size:15px;color:var(--sub);background:var(--soft);border-radius:16px;padding:11px 14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.empty{text-align:center;padding:22px 10px;color:var(--sub);text-wrap:balance}
+/* 插畫 */
+.ln{fill:none;stroke:var(--line);stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
+.fb{fill:var(--bg)}.fc{fill:var(--card)}.fg{fill:var(--t1)}.fm{fill:var(--butter)}.fp{fill:var(--blush)}.fk{fill:var(--sky)}.fl{fill:var(--lilac)}.dot{fill:var(--line)}
+.scene{display:block;width:calc(100% + 36px);margin:-8px -18px 0;height:auto;overflow:hidden}
+.puff{animation:puff 5s ease-in-out infinite}.puff:nth-child(2){animation-delay:-2.5s}
+@keyframes puff{0%,100%{opacity:.25;transform:translateY(3px)}50%{opacity:.9;transform:translateY(-2px)}}
+.breath{transform-box:fill-box;transform-origin:bottom;animation:breath 4.5s ease-in-out infinite}
+@keyframes breath{50%{transform:scaleY(1.025)}}
+/* 書櫃 */
+.case{background:var(--wood);border-radius:20px;padding:9px;box-shadow:var(--sh);margin-top:-18px;position:relative}
+.shelf{position:relative;background:linear-gradient(var(--back2),var(--back) 22px)}
+.shelf:first-child{border-radius:13px 13px 0 0}
+.shelf:last-child{border-radius:0 0 13px 13px}.shelf:only-child{border-radius:13px}.shelf:last-child .board{border-radius:0 0 12px 12px}
+.books{display:flex;align-items:flex-end;gap:13px;padding:20px 14px 0;min-height:158px}
+.books.sps{gap:3px;padding:18px 12px 0;min-height:178px}
+.board{height:15px;background:linear-gradient(var(--board) 9px,var(--edge) 9px);position:relative;box-shadow:0 5px 9px -4px light-dark(#6b543026,#0007)}
+.tag{position:absolute;left:14px;top:1px;transform:translateY(-1px);z-index:2;background:var(--card);border-radius:4px 4px 9px 9px;padding:3px 11px 4px;font-size:13px;line-height:1.35;color:var(--sub);box-shadow:0 1px 3px light-dark(#5a4f3a2e,#0006);white-space:nowrap}
+.tag b{color:var(--ink);font-weight:600}
+.hastag{padding-bottom:0}.hastag+.shelf .books{padding-top:32px}
+/* 一本書（正面） */
+.slot{flex:0 0 calc((100% - 13px*(var(--n) - 1))/var(--n));display:flex;align-items:flex-end;justify-content:center}
+.bk{display:block;position:relative;width:100%;border-radius:2px 6px 6px 2px;overflow:hidden;background:var(--c,var(--soft));color:#38362F;text-align:center;box-shadow:1px 1px 2px light-dark(#3e35241f,#0006),4px 4px 10px light-dark(#3e352430,#0007);transform-origin:50% 100%}
+button.bk:active,a.bk:active{transform:translateY(-7px)}
+.bk img{display:block;width:100%;height:auto;max-height:196px;object-fit:cover;min-height:60px}
+.bk::before{content:"";position:absolute;z-index:1;inset:0 auto 0 0;width:9%;background:linear-gradient(90deg,#0000001c,#ffffff45 35%,#00000014 70%,#0000);pointer-events:none}
+.bk::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 .6px #00000018;background:light-dark(#0000,#14120e30);pointer-events:none}
+.dr{display:flex;flex-direction:column;align-items:center;justify-content:space-between;aspect-ratio:.7;padding:15% 10% 11% 15%;container-type:inline-size}
+.dr b{font-weight:600;font-size:clamp(11px,14.5cqw,30px);line-height:1.35;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;text-wrap:balance}
+.dr small{font-size:clamp(9px,9.5cqw,16px);line-height:1.3;opacity:.78;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.dr svg{width:34%;height:auto;fill:none;stroke:#38362F;stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round;opacity:.5}
+/* 書背 */
+.sp{flex:0 0 var(--w);height:var(--h);background:linear-gradient(90deg,#00000016,#ffffff3d 28%,#0000 62%,#0000001c),var(--c,var(--soft));color:#38362F;border-radius:4px 4px 1px 1px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:10px 0 8px;position:relative;transform-origin:0 100%;box-shadow:1px 0 3px light-dark(#3e35242b,#0006)}
+.sp::before{content:"";width:100%;height:5px;flex:none;border-block:1px solid #38362F55}
+.sp::after{content:"";position:absolute;inset:0;border-radius:inherit;background:light-dark(#0000,#14120e30);pointer-events:none}
+.sp b{writing-mode:vertical-rl;font-weight:600;font-size:13px;line-height:1.15;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:6px;letter-spacing:.03em}
+.sp i{width:6px;height:6px;border-radius:50%;background:#38362F40;margin-top:4px;flex:none}
+.sp:active{transform:translateY(-8px)}
+.sp.lean{transform:rotate(-7deg);margin-left:19px;transform-origin:100% 100%}
+.prop{flex:none;margin-left:auto;align-self:flex-end;display:block;height:86px;width:auto}
+/* 正在讀 */
+.now{display:flex;align-items:flex-end;gap:16px;padding:20px 14px 0}
+.now .bk{flex:none;width:104px}
+.now .in{flex:1;align-self:center;padding:2px 0 14px;display:flex;flex-direction:column;align-items:flex-start;gap:3px}
+.now .in b{font-size:17px;line-height:1.4;font-weight:600;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.now .btn{margin-top:8px;box-shadow:none;background:var(--card)}
+.ribbon{position:absolute;z-index:2;right:6%;top:-1px;width:11px;height:27px;background:light-dark(#C98B78,#B87A68);clip-path:polygon(0 0,100% 0,100% 100%,50% 78%,0 100%)}
+/* 書的頁面 */
+.stage{margin:0 -18px;padding:8px 18px 0;position:relative}
+.stage .glow{position:absolute;inset:-70px 0 -40px;background:radial-gradient(closest-side,var(--c,var(--t1)),#0000);opacity:.42;pointer-events:none}
+.stage .bk{width:168px;margin:0 auto;animation:pull .5s var(--ease)}
+.stage .bk img{max-height:270px}
+.stage .bar2{position:relative;height:13px;border-radius:4px;background:linear-gradient(var(--board) 8px,var(--edge) 8px);max-width:290px;margin:0 auto;box-shadow:0 7px 12px -5px light-dark(#6b543038,#0008)}
+@keyframes pull{from{transform:translateY(26px) scale(.93);opacity:0}}
+.bt{text-align:center;display:flex;flex-direction:column;align-items:center;gap:3px}
+.bt h1{font-size:23px;overflow-wrap:anywhere;text-wrap:balance}
+.gen{display:inline-block;background:var(--sages);color:var(--sagei);border-radius:99px;padding:4px 14px;font-size:14px;font-weight:600;margin-top:7px}
+.facts{display:flex;background:var(--card);border-radius:22px;padding:13px 0}
+.facts div{flex:1 1 0;padding:0 8px;display:flex;flex-direction:column;align-items:center;text-align:center}
+.facts div+div{border-left:1px solid var(--line2)}
+.facts span{font-size:13px;color:var(--sub)}
+.facts b{font:600 21px/1.35 var(--num);white-space:nowrap}.facts b.zh{font-family:inherit;font-size:16px;line-height:1.75;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.facts b small{font:500 14px -apple-system,"PingFang TC","Noto Sans CJK TC",sans-serif;margin:0 1px}
+.prose{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.85;margin:0}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:5px 16px;font-size:15px;margin:0}.kv dt{color:var(--sub)}.kv dd{margin:0;overflow-wrap:anywhere}
+/* 年度 */
+.yr{display:flex;align-items:center;background:var(--white);box-shadow:var(--sh);border-radius:99px;font-weight:600}
+.yr span{min-width:4.2em;text-align:center;font-variant-numeric:tabular-nums}.yr button{width:44px;height:46px;display:grid;place-items:center}
+.yhero{background:var(--sages);border-radius:30px;padding:22px 20px 0 22px;display:flex;align-items:flex-end;gap:10px;min-height:236px;overflow:hidden;position:relative}
+.yhero .l{flex:1 1 0;align-self:stretch;display:flex;flex-direction:column;padding-bottom:20px}
+.yhero .big{font:600 92px/.95 var(--num);letter-spacing:-.01em;margin:2px 0 0;white-space:nowrap}
+.yhero .big small{font:600 21px -apple-system,"PingFang TC","Noto Sans CJK TC",sans-serif;margin-left:7px}
+.yhero p{margin:0}.yhero .cap{margin-top:auto;color:light-dark(#53604F,#BCC8B9)}
+.tower{flex:0 0 46%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
+.tower i{display:block;height:var(--h);width:var(--w);margin-left:var(--x);border-radius:3px;background:linear-gradient(#ffffff40,#0000 45%,#00000014),var(--c);position:relative;box-shadow:0 1px 1px #0000001a}
+.tower i::before{content:"";position:absolute;left:9px;top:0;bottom:0;width:4px;border-inline:1px solid #38362F44}
+.tower i::after{content:"";position:absolute;inset:0;border-radius:inherit;background:light-dark(#0000,#14120e38)}
+.tower i{animation:drop .5s var(--ease) both;animation-delay:calc(var(--i)*22ms)}
+@keyframes drop{from{transform:translateY(-26px);opacity:0}}
+.tower svg{width:60px;height:auto;display:block;margin-bottom:-1px;animation:drop .5s var(--ease) .35s both}
+.months{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px;align-items:end;margin-top:4px}
+.pile{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:1.5px;height:var(--ph);border-radius:10px 10px 0 0;padding-bottom:0}
+.pile span{font:600 15px/1.3 var(--num);color:var(--ink);margin-bottom:1px}
+.pile i{display:block;width:86%;height:var(--h);border-radius:2.5px;background:linear-gradient(#ffffff3d,#0000 50%,#00000012),var(--c);position:relative}
+.pile i::after{content:"";position:absolute;inset:0;border-radius:inherit;background:light-dark(#0000,#14120e30)}
+.pile i:nth-of-type(even){transform:translateX(1.5px)}
+.pile.on{background:var(--soft)}
+.mb{height:11px;border-radius:4px;background:linear-gradient(var(--board) 7px,var(--edge) 7px);grid-column:1/-1;margin-top:-3px}
+.mx{font-size:12px;text-align:center;color:var(--sub);font-variant-numeric:tabular-nums;grid-row:3}.mx.on{color:var(--ink);font-weight:600}
+.hb{display:grid;grid-template-columns:minmax(4em,auto) minmax(0,1fr) auto;gap:9px 12px;align-items:center;font-size:15px}
+.hb u{display:block;height:10px;border-radius:0 5px 5px 0;background:var(--bar);text-decoration:none;min-width:4px}
+.hb b{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.wall{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px 12px;align-items:end}
+.wall .bk{border-radius:2px 5px 5px 2px}
+.ys{display:flex;gap:6px;align-items:flex-end}
+.ys button{flex:1 1 0;max-width:86px;display:flex;flex-direction:column;align-items:center;font-size:13px;color:var(--sub);font-variant-numeric:tabular-nums}
+.ys b{font:600 17px/1.4 var(--num);color:var(--ink)}.ys i{display:block;width:26px;border-radius:5px 5px 0 0;background:var(--t1)}
+.ys span{border-top:1px solid var(--line2);width:100%;padding-top:5px;text-align:center}
+.ys .on i{background:var(--bar)}.ys .on span{color:var(--ink);font-weight:600}
+/* 靜讀、劃線 */
+.bar{height:7px;border-radius:99px;background:var(--soft);overflow:hidden}.bar i{display:block;height:100%;border-radius:inherit;background:var(--bar);transition:width .3s}
+.timer{display:flex;flex-direction:column;align-items:center;gap:12px;padding:4px 0;text-align:center}
+.timer .big{font:600 72px/1.05 var(--num);font-variant-numeric:tabular-nums}
+.quote{font-size:17px;line-height:1.9;margin:0;padding:2px 0 2px 15px;border-left:3px solid var(--butter);white-space:pre-wrap;overflow-wrap:anywhere}
+.quote.sm{font-size:16px;line-height:1.8}
+.done-badge{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:600;padding:4px 12px;border-radius:99px;background:var(--sages);color:var(--sagei)}.done-badge .i{width:14px;height:14px;stroke-width:2.4}
+.lr{display:flex;align-items:center;gap:12px;padding:11px 0;width:100%;text-align:left;text-decoration:none;min-height:56px}
+.lr+.lr{border-top:1px solid var(--line2)}
+.lr .t{flex:1;display:flex;flex-direction:column}.lr .t b{font-weight:500;overflow-wrap:anywhere}
+.lr .bk{flex:none;width:38px}.lr .bk img{min-height:0}
+.hl{display:flex;flex-direction:column;gap:8px;padding:15px 0 9px}.hl+.hl{border-top:1px solid var(--line2)}
+.hl .acts{display:flex;align-items:center}.hl .acts button{min-width:44px;height:44px;display:grid;place-items:center;color:var(--sagei);font-size:14px;font-weight:600;padding:0 7px}
+.hl .acts .star-on{color:light-dark(#A07A26,#E3C878)}.star-on svg{fill:currentColor}
+.imp-row{display:flex;gap:10px;align-items:flex-start;padding:10px 0}.imp-row+.imp-row{border-top:1px solid var(--line2)}
+.imp-row input[type=checkbox]{width:22px;height:22px;margin-top:3px;accent-color:var(--sage);flex:none}
+.imp-row .t{flex:1;display:flex;flex-direction:column;gap:2px}.imp-row .txt{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.imp-row.off .txt{color:var(--sub);text-decoration:line-through}
+.photo{width:100%;max-height:260px;object-fit:cover;border-radius:18px;background:var(--soft);display:block}
+/* 底部列 */
+nav.tabbar{position:fixed;z-index:9;left:0;right:0;bottom:0;display:flex;justify-content:center;padding:9px 10px calc(8px + env(safe-area-inset-bottom,0px));background:color-mix(in srgb,var(--bg) 90%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.3);backdrop-filter:blur(18px) saturate(1.3);box-shadow:0 -1px 0 light-dark(#5a4f3a14,#ffffff10)}
+.navin{width:100%;max-width:500px;display:grid;grid-template-columns:1fr 1fr auto 1fr 1fr;align-items:center;gap:4px}
+.tab{color:var(--sub);font-size:12px;line-height:1.3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:54px;white-space:nowrap;text-decoration:none}
+.tab:active{opacity:.5}.tab svg.i{width:26px;height:26px;stroke-width:1.5}
+.tab[aria-current=page]{color:var(--ink);font-weight:600}.tab[aria-current=page] .a{fill:var(--t1)}
+#fab{background:var(--white);box-shadow:var(--sh);border-radius:99px;font-weight:600;font-size:16px;padding:0 20px 0 11px;min-height:54px;display:flex;align-items:center;gap:10px}
+#fab svg{width:34px;height:34px;fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round}#fab circle{fill:var(--sage);stroke:none}
+/* 表單 */
+.scrim{position:fixed;inset:0;background:#24231d73;z-index:20;opacity:0;visibility:hidden;transition:opacity .22s,visibility 0s linear .22s}
+.sheet{position:fixed;z-index:21;left:0;right:0;margin:0 auto;bottom:0;width:100%;max-width:520px;max-height:94vh;max-height:94dvh;overflow:auto;overscroll-behavior:contain;background:var(--bg);border-radius:30px 30px 0 0;padding:0 18px calc(20px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:15px;transform:translateY(102%);visibility:hidden;transition:transform .24s ease-in,visibility 0s linear .24s}
 .sheet>*{flex-shrink:0}
-.open .scrim{display:block}.open .sheet{transform:translate(-50%,0);visibility:visible;transition:transform .25s ease,visibility 0s}
-.grab{width:40px;height:4px;border-radius:2px;background:var(--line);margin:0 auto}
-.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:var(--r-pill);font-size:14px;z-index:20;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90%;text-align:center}
+.open .scrim{opacity:1;visibility:visible;transition:opacity .22s}
+.open .sheet{transform:none;visibility:visible;transition:transform .34s var(--ease)}
+.grab{position:sticky;top:0;z-index:3;background:var(--bg);margin:0 -18px;padding:9px 18px 4px;touch-action:none;-webkit-user-select:none;user-select:none}
+.grip{width:38px;height:5px;border-radius:9px;background:light-dark(#D3CBB9,#4C514A);margin:0 auto 8px}
+.cvrow{display:flex;align-items:center;gap:16px;background:var(--card);border-radius:22px;padding:14px 16px}.cvrow .bk{width:66px;flex:none}
+.cvrow .btn{position:relative}.cvrow input[type=file]{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer;font-size:0}
+.toast{position:fixed;left:50%;bottom:calc(98px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:99px;font-size:15px;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none;width:max-content;max-width:88%;text-align:center}
 .toast.show{opacity:1}
-.sync{max-width:440px;margin:calc(10px + env(safe-area-inset-top)) auto -14px;padding:10px 14px;border-radius:12px;background:var(--amber-soft);color:var(--ink);font-size:13px;line-height:19px}
-.sync[hidden]{display:none}
-.foot{font-size:12px;color:var(--ink-2);text-align:center}
-@media (prefers-reduced-motion:reduce){.sheet,.toast,.bar i{transition:none}}
+.sync{max-width:484px;margin:calc(10px + env(safe-area-inset-top,0px)) auto 0;padding:10px 16px;border-radius:16px;background:var(--card);color:var(--sub);font-size:14px}
+.err{color:var(--acc);font-size:14px;margin:0}
+.foot{font-size:13px;color:var(--sub);text-align:center}
+.still .tower i,.still .tower svg,.still .stage .bk{animation:none}
+@media(max-width:359px){.app{padding-left:14px;padding-right:14px}.scene{width:calc(100% + 28px);margin-left:-14px;margin-right:-14px}nav.tabbar{padding-left:5px;padding-right:5px}.navin{gap:0}#fab{padding:0 13px 0 8px;gap:7px;font-size:15px}.yhero .big{font-size:76px}.seg button{padding:0 11px}.facts b{font-size:19px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <div class="sync" id="sync" role="status" hidden></div>
-<main class="app" id="view" aria-live="polite"></main>
-<nav class="tabbar" id="tabs" aria-label="主要分頁"></nav>
-<div id="sheetWrap"><div class="scrim" data-act="close"></div><form class="sheet" id="sheet" role="dialog" aria-modal="true" novalidate></form></div>
+<main class="app" id="view"></main>
+<nav class="tabbar" id="tabs" aria-label="主要分頁"><div class="navin" id="navin"></div></nav>
+<div id="sheetWrap"><div class="scrim" data-act="close"></div><form class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shT" novalidate></form></div>
 <div class="toast" id="toast" role="status"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="kobo.js"></script>
@@ -155,37 +256,23 @@ nav.tabbar{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100
 {
 /* ================= 圖示 ================= */
 const ICONS = {
-  home: '<path d="M3.5 11 12 4l8.5 7M5.5 9.5V20h13V9.5M10 20v-5h4v5"/>',
-  book: '<path d="M4.5 5h5a2.5 2.5 0 0 1 2.5 2.5V20a2 2 0 0 0-2-2H4.5zM19.5 5h-5A2.5 2.5 0 0 0 12 7.5V20a2 2 0 0 1 2-2h5.5z"/>',
-  chart: '<path d="M4 20h16M7 16.5v-5M12 16.5V7M17 16.5v-8"/>',
-  gear: '<circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/>',
-  plus: '<path d="M12 5v14M5 12h14"/>',
-  check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
-  checkc: '<circle cx="12" cy="12" r="8.5"/><path d="M8 12.3l2.8 2.8L16.2 9.5"/>',
-  chev: '<path d="M6 9l6 6 6-6"/>',
-  run: '<circle cx="14.5" cy="4.5" r="1.8"/><path d="M7 21l3.2-6 3.3 2.5V22M5.5 11l3.5-3.5 4.5 1.5 2.5 3.5 3 .5M10.2 15l2.3-6"/>',
-  moon: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
-  pen: '<path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/>',
-  star: '<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/>',
-  camera: '<path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
-  trash: '<path d="M4 7h16M9 7V4.5h6V7M6 7l1 13h10l1-13"/>',
-  search: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',
-  upload: '<path d="M12 16V4M7 9l5-5 5 5M4 16v4h16v-4"/>',
-  download: '<path d="M12 4v12M7 11l5 5 5-5M4 16v4h16v-4"/>',
-  play: '<path d="M8 5.5v13l10.5-6.5z"/>',
-  stop: '<rect x="6.5" y="6.5" width="11" height="11" rx="2"/>',
-  clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
-  cal: '<rect x="4" y="5.5" width="16" height="15" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/>',
-  up: '<path d="M6 15l6-6 6 6"/>', down: '<path d="M6 9l6 6 6-6"/>',
-  x: '<path d="M6 6l12 12M18 6L6 18"/>',
-  archive: '<rect x="3.5" y="4.5" width="17" height="4" rx="1"/><path d="M5 8.5v11h14v-11M10 12.5h4"/>',
-  hash: '<path d="M9.5 4L7.5 20M16.5 4l-2 16M5 9h15M4 15h15"/>',
-  refresh: '<path d="M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6"/>',
-  bell: '<path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5h4"/>',
-  edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/>',
-  leaf: '<path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14zM5 19l7-7"/>'
+  shelf: '<path d="M4 20.5h16M4 12h16"/><path class="a" d="M6 12V5h3v7M9 12V6.5h3V12"/><path d="M14 12l2.6-6.6 2.7 1.1L17 12"/><path class="a" d="M11.5 20.5v-5.5h3v5.5M14.500 20.500v-4h3v4"/>',
+  year: '<path class="a" d="M5 20.500v-4h4.500v4M9.700 20.500V11h4.600v9.500M14.500 20.500v-6.500H19v6.500"/><path d="M3.500 20.500h17M9.700 15.700h4.600"/>',
+  cup: '<path class="a" d="M5 10h11.500v5.500a4.500 4.500 0 0 1-4.500 4.500H9.500A4.500 4.500 0 0 1 5 15.500z"/><path d="M16.500 11.500h1.300a2.500 2.500 0 0 1 0 5h-1.500M9 7c-1-1.300 1-2 0-3.500M12.500 7c-1-1.300 1-2 0-3.500"/>',
+  gear: '<path d="M3.8 7.5h8.7M17.300 7.500h2.900M3.800 16.500h2.900M11.500 16.500h8.700"/><circle class="a" cx="14.900" cy="7.500" r="2.400"/><circle class="a" cx="9.100" cy="16.500" r="2.400"/>',
+  book: '<path d="M4.500 5h5a2.500 2.500 0 0 1 2.500 2.500V20a2 2 0 0 0-2-2H4.500zM19.500 5h-5A2.500 2.500 0 0 0 12 7.500V20a2 2 0 0 1 2-2h5.500z"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>', check: '<path d="M5 12.500l4.500 4.500L19 7.500"/>',
+  left: '<path d="M14.500 5.500L8 12l6.500 6.500"/>', right: '<path d="M9.500 5.500L16 12l-6.500 6.500"/>',
+  pen: '<path d="M4 20h4L19 9l-4-4L4 16zM13.500 6.500l4 4"/>',
+  star: '<path d="M12 3.500l2.600 5.300 5.900.9-4.300 4.100 1 5.800L12 16.900l-5.200 2.700 1-5.800-4.300-4.100 5.900-.9z"/>',
+  trash: '<path d="M4 7h16M9 7V4.500h6V7M6 7l1 13h10l1-13"/>', search: '<circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/>',
+  upload: '<path d="M12 16V4M7 9l5-5 5 5M4 16v4h16v-4"/>', download: '<path d="M12 4v12M7 11l5 5 5-5M4 16v4h16v-4"/>',
+  play: '<path d="M8 5.500v13l10.500-6.500z"/>', stop: '<rect x="6.500" y="6.500" width="11" height="11" rx="2"/>',
+  cal: '<rect x="4" y="5.500" width="16" height="15" rx="2.500"/><path d="M4 10h16M8.500 3.500v4M15.500 3.500v4"/>',
+  x: '<path d="M6.500 6.500l11 11M17.500 6.500l-11 11"/>', refresh: '<path d="M20 11a8 8 0 1 0-2.300 5.700M20 5v6h-6"/>'
 };
 const ic = (n, cls = '') => `<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n] || ''}</svg>`;
+
 
 /* ================= 資料：Supabase（和旅行手帳同一個專案，只用 habit_ 開頭的表） =================
    上次同步的資料和還沒送出的修改都留在這台裝置，所以打開很快，沒網路時記的也會在連上後補送。
@@ -196,7 +283,8 @@ const TABLES = ['habit_items', 'habit_logs', 'habit_books', 'habit_highlights', 
 const COLS = {
   habit_items: { name: null, kind: null, unit: null, target: null, weekly_goal: null, icon: null, sort_order: 0, archived: false },
   habit_logs: { habit_id: null, date: null, value: null, detail: {}, note: null },
-  habit_books: { title: null, author: null, finished_on: null, note: null },
+  // cover_url、cover_note 由 Claude 寫，這裡不送，才不會被舊畫面蓋掉
+  habit_books: { title: null, author: null, publisher: null, edition: null, isbn: null, genre: null, started_on: null, finished_on: null, finished_level: null, note: null },
   habit_highlights: { book_id: null, text: null, note: null, chapter: null, tags: [], starred: false, copied_count: 0, last_copied_on: null, sort_order: 0 },
   habit_settings: { data: {} }
 };
@@ -215,7 +303,7 @@ const sb = (window.supabase && typeof window.supabase.createClient === 'function
 const repo = (() => {
   let cache = readLS(CACHE_KEY, {}); let outbox = readLS(OUTBOX_KEY, []);
   let status = sb ? 'connecting' : 'none', flushing = false, retryH = null, user = null, loaded = false;
-  const subs = new Set(), loadedSubs = new Set();
+  const subs = new Set(), loadedSubs = new Set(), syncedSubs = new Set();
   const notify = () => subs.forEach(f => { try { f(); } catch (e) {} });
   const persist = () => { writeLS(CACHE_KEY, cache); writeLS(OUTBOX_KEY, outbox); };
   const overlay = t => { for (const o of outbox) if (o.t === t) { const l = cache[t] || (cache[t] = []); const i = l.findIndex(r => r.id === o.id);
@@ -254,7 +342,7 @@ const repo = (() => {
   async function loadAll() {
     if (!sb || !user) return;
     try { for (const t of TABLES) await fetchTable(t); const first = !loaded; loaded = true; cache.__uid = user.id; persist(); status = 'live'; notify();
-      if (first) loadedSubs.forEach(f => { try { f(); } catch (e) {} }); }
+      if (first) loadedSubs.forEach(f => { try { f(); } catch (e) {} }); syncedSubs.forEach(f => { try { f(); } catch (e) {} }); }
     catch (e) { if (!loaded) status = 'slow'; later(); }
   }
   async function onUser(u) {
@@ -273,7 +361,9 @@ const repo = (() => {
   const byTime = (a, b) => (a.created_at || '').localeCompare(b.created_at || '') || String(a.id).localeCompare(String(b.id));
   return {
     get status() { return status; }, get pending() { return outbox.length; }, get synced() { return loaded; }, get user() { return user; },
-    onChange(f) { subs.add(f); }, onLoaded(f) { loadedSubs.add(f); },
+    onChange(f) { subs.add(f); }, onLoaded(f) { loadedSubs.add(f); }, onSynced(f) { syncedSubs.add(f); }, get known() { return !!cache.__uid; }, sb,
+    // 等這一筆真的送上雲端（書封要接在書後面存）
+    async settle(id) { for (let i = 0; i < 40; i++) { if (!outbox.some(o => o.id === id)) return true; flush(); await new Promise(r => setTimeout(r, 200)); } return false; },
     all(t) { return (cache[t] || []).slice().sort(byTime); },
     get(t, id) { return (cache[t] || []).find(r => r.id === id) || null; },
     put(t, row) { const now = new Date().toISOString(); const l = cache[t] || (cache[t] = []); let r;
@@ -295,7 +385,6 @@ const repo = (() => {
   };
 })();
 function uid() { return (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2, 10)); }
-
 /* ================= 小工具 ================= */
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const pad2 = n => String(n).padStart(2, '0');
@@ -303,74 +392,28 @@ const ymd = d => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate(
 const parseD = s => { const [y, m, d] = String(s).split('-').map(Number); return new Date(y, m - 1, d); };
 const addD = (s, n) => { const d = parseD(s); d.setDate(d.getDate() + n); return ymd(d); };
 const today = () => ymd(new Date());
-const WK = '日一二三四五六';
 const mondayOf = s => { const d = parseD(s); const w = (d.getDay() + 6) % 7; d.setDate(d.getDate() - w); return ymd(d); };
-const md = s => { const d = parseD(s); return `${d.getMonth() + 1}/${d.getDate()}`; };
-const mdw = s => { const d = parseD(s); return `${d.getMonth() + 1} 月 ${d.getDate()} 日（${WK[d.getDay()]}）`; };
 const fmtMin = m => { m = Math.round(+m || 0); if (m < 60) return `${m} 分鐘`; const h = Math.floor(m / 60), r = m % 60; return r ? `${h} 小時 ${r} 分` : `${h} 小時`; };
-const fmtH = h => `${(Math.round((+h || 0) * 10) / 10).toString()} 小時`;
-const hoursBetween = (bed, wake) => { if (!bed || !wake) return 0; const [a, b] = bed.split(':').map(Number), [c, d] = wake.split(':').map(Number); let m = (c * 60 + d) - (a * 60 + b); if (m <= 0) m += 1440; return Math.round(m / 6) / 10; };
 const toast = msg => { const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('show'), 2400); };
 const $view = document.getElementById('view');
 const sum = a => a.reduce((s, x) => s + (+x || 0), 0);
 const hashN = s => { let h = 2166136261; for (const c of String(s)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
 
-/* ================= 習慣種類 ================= */
-const KIND = {
-  exercise: { label: '運動', icon: 'run', tone: 'amber' },
-  sleep: { label: '睡眠', icon: 'moon', tone: 'sky' },
-  reading: { label: '靜心閱讀', icon: 'book', tone: '' },
-  handwriting: { label: '每日抄寫', icon: 'pen', tone: 'rose' },
-  check: { label: '打卡', icon: 'checkc', tone: '' },
-  number: { label: '填數字', icon: 'hash', tone: 'sky' }
-};
-const DEFAULT_SET = { reading_time: '21:30', reading_minutes: 20, exercise_types: ['Pulse', '跑步', '重訓', '瑜伽', '散步', '其他'], picks: {}, seen_week: '' };
+/* ================= 靜讀設定與紀錄（沿用原本的 habit_items／habit_logs，運動和睡眠的資料留著不顯示） ================= */
+const DEFAULT_SET = { reading_time: '21:30', reading_minutes: 20, picks: {} };
 const SET = () => ({ ...DEFAULT_SET, ...((repo.all('habit_settings')[0] || {}).data || {}) });
 const saveSet = patch => { const u = repo.user; if (!u) return; const cur = repo.all('habit_settings')[0]; repo.put('habit_settings', { id: cur ? cur.id : u.id, data: { ...((cur || {}).data || {}), ...patch } }); };
 const items = (all = false) => repo.all('habit_items').filter(h => all || !h.archived).sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
 const itemOf = kind => items(true).find(h => h.kind === kind && !h.archived);
 const logs = (hid, from, to) => repo.all('habit_logs').filter(l => (!hid || l.habit_id === hid) && (!from || l.date >= from) && (!to || l.date <= to));
 const LOCAL = readLS(LOCAL_KEY, {}); const saveLocal = () => writeLS(LOCAL_KEY, LOCAL);
-
-/* 第一次登入：建四個預設習慣（id 固定，兩台裝置同時打開也不會重複） */
 function ensureDefaults() {
-  const u = repo.user; if (!u) return;
-  if (!repo.all('habit_items').length) {
-    const base = [
-      { kind: 'exercise', name: '運動', weekly_goal: 2, unit: '分鐘' },
-      { kind: 'sleep', name: '睡眠', target: 7.5, unit: '小時' },
-      { kind: 'reading', name: '靜心閱讀', target: 20, unit: '分鐘' },
-      { kind: 'handwriting', name: '每日抄寫', weekly_goal: 7, unit: '句' }
-    ];
-    base.forEach((b, i) => repo.put('habit_items', { id: `${u.id}-${b.kind}`, sort_order: i, archived: false, ...b }));
-  }
+  const u = repo.user; if (!u) return; const all = repo.all('habit_items');
+  [{ kind: 'reading', name: '靜心閱讀', target: 20, unit: '分鐘' }, { kind: 'handwriting', name: '每日抄寫', weekly_goal: 7, unit: '句' }]
+    .forEach((b, i) => { if (!all.some(h => h.kind === b.kind)) repo.put('habit_items', { id: `${u.id}-${b.kind}`, sort_order: i + 2, archived: false, ...b }); });
   if (!repo.all('habit_settings').length) repo.put('habit_settings', { id: u.id, data: { ...DEFAULT_SET } });
 }
 repo.onLoaded(ensureDefaults);
-
-/* ================= 每週統計 ================= */
-function weekStats(h, mon) {
-  const days = Array.from({ length: 7 }, (_, i) => addD(mon, i));
-  const ls = logs(h.id, days[0], days[6]);
-  const per = days.map(d => ls.filter(l => l.date === d));
-  const o = { days, ls, per, count: ls.length, vals: per.map(x => sum(x.map(l => l.value))), done: per.map(x => x.length > 0) };
-  if (h.kind === 'sleep') { o.vals = per.map(x => x.length ? +x[x.length - 1].value || 0 : 0); const got = o.vals.filter(v => v > 0); o.avg = got.length ? sum(got) / got.length : 0; }
-  if (h.kind === 'reading') o.done = o.vals.map(v => v > 0);
-  if (h.kind === 'handwriting' || h.kind === 'check') o.vals = o.done.map(x => x ? 1 : 0);
-  o.daysDone = o.done.filter(Boolean).length;
-  o.total = sum(o.vals);
-  o.progress = h.kind === 'exercise' ? o.count : o.daysDone;
-  o.goalMet = h.weekly_goal ? o.progress >= h.weekly_goal : false;
-  if (h.kind === 'exercise') { o.types = {}; for (const l of ls) { const t = (l.detail || {}).type || '其他'; o.types[t] = (o.types[t] || 0) + 1; } }
-  return o;
-}
-function streak(h) {
-  let d = today(), n = 0; const has = x => logs(h.id, x, x).length > 0;
-  if (!has(d)) d = addD(d, -1);
-  while (has(d) && n < 999) { n++; d = addD(d, -1); }
-  return n;
-}
-const progressText = (h, st) => h.weekly_goal ? `本週 ${st.progress} / ${h.weekly_goal} ${h.kind === 'exercise' ? '次' : '天'}` : `本週 ${st.daysDone} 天`;
 
 /* ================= 每日抄寫：挑一句 ================= */
 const highlights = () => repo.all('habit_highlights');
@@ -394,7 +437,7 @@ const bookOf = hl => hl && repo.get('habit_books', hl.book_id);
 /* ================= 靜心計時器 ================= */
 const timer = () => LOCAL.timer || null;
 function timerLeft() { const t = timer(); if (!t) return 0; return Math.max(0, t.start + t.dur * 60000 - Date.now()); }
-function startTimer(min) { LOCAL.timer = { start: Date.now(), dur: min, logged: false }; saveLocal(); unlockAudio(); tryWakeLock(); location.hash = 'read'; render(); }
+function startTimer(min) { LOCAL.timer = { start: Date.now(), dur: min, logged: false }; saveLocal(); unlockAudio(); tryWakeLock(); location.hash = 'quiet'; render(); }
 function finishTimer(early) {
   const t = timer(); if (!t || t.logged) return;
   const mins = early ? Math.floor((Date.now() - t.start) / 60000) : t.dur;
@@ -403,7 +446,7 @@ function finishTimer(early) {
   if (h && mins >= 1) {
     repo.put('habit_logs', { id: 'rd-' + t.start, habit_id: h.id, date: ymd(new Date(t.start)), value: mins, detail: { timer: true, start: new Date(t.start).toISOString() } });
     if (!early) { chime(); try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch (e) {} }
-    toast(`${early ? '提前結束，' : '完成！'}靜心閱讀 ${mins} 分鐘，已打卡`);
+    toast(`讀了 ${mins} 分鐘，記下來了`);
   } else toast('不到 1 分鐘，這次不記錄');
   LOCAL.timer = null; saveLocal(); render();
 }
@@ -430,11 +473,11 @@ async function hydratePhotos() {
     const u = await photoUrls[p]; if (u) img.src = u; else { delete photoUrls[p]; img.alt = '照片暫時讀不到'; }
   }
 }
-function shrinkImage(file) {
+function shrinkImage(file, max = 1600) {
   return new Promise(res => {
     const url = URL.createObjectURL(file); const img = new Image(); const giveUp = setTimeout(() => res(null), 10000);
-    img.onload = () => { const max = 1600; let { width: w, height: h } = img; const k = Math.min(1, max / Math.max(w, h)); w = Math.round(w * k); h = Math.round(h * k);
-      const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(img, 0, 0, w, h); URL.revokeObjectURL(url);
+    img.onload = () => { let { width: w, height: h } = img; const k = Math.min(1, max / Math.max(w, h)); w = Math.round(w * k); h = Math.round(h * k);
+      const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.drawImage(img, 0, 0, w, h); URL.revokeObjectURL(url);
       clearTimeout(giveUp); c.toBlob(b => res(b), 'image/jpeg', 0.82); };
     img.onerror = () => { clearTimeout(giveUp); URL.revokeObjectURL(url); res(null); };
     img.src = url;
@@ -452,127 +495,248 @@ async function uploadPhoto(file, date, logId) {
   return path;
 }
 
-/* ================= 分頁 ================= */
-let state = { tab: 'today', day: null, week: null, q: '', filter: 'all', imp: null };
-const TABS = [['today', '今天', 'home'], ['read', '閱讀', 'book'], ['summary', '小結', 'chart'], ['settings', '設定', 'gear']];
-const PARENT = { book: 'read', import: 'read' };
-function drawTabs() { const a = PARENT[state.tab] || state.tab; document.getElementById('tabs').innerHTML = TABS.map(([k, l, i]) => `<a class="tab" href="#${k}" ${k === a ? 'aria-current="page"' : ''}>${ic(i)}${l}</a>`).join(''); }
-const V = {};
+/* ================= 書封 =================
+   1. 她自己從相簿選的，或已經存成副本的：habit_book_covers（只有本人讀得到），這台裝置再留一份在 IndexedDB。
+   2. habit_books.cover_url：Claude 找到的那一版書封，直接顯示書店的圖；書店允許的話順便存成副本，之後圖被拿掉也還在。
+   3. 都沒有：用類型的顏色畫一張有書名的封面。 */
+const covers = (() => {
+  const mem = new Map(), colors = readLS('ht-colors', {}), bad = new Set(), tried = readLS('ht-cover-tried', {});
+  let db = null, busy = false;
+  const open = () => db || (db = new Promise((ok, no) => { const r = indexedDB.open('ht-covers', 1); r.onupgradeneeded = () => r.result.createObjectStore('c', { keyPath: 'id' }); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }));
+  const tx = async (mode, f) => { try { const d = await open(); return await new Promise((ok, no) => { const q = f(d.transaction('c', mode).objectStore('c')); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); }); } catch (e) { return null; } };
+  const saveIDB = r => tx('readwrite', s => s.put(r));
+  const drop = id => { mem.delete(id); delete colors[id]; writeLS('ht-colors', colors); return tx('readwrite', s => s.delete(id)); };
+  async function load() { for (const r of (await tx('readonly', s => s.getAll())) || []) mem.set(r.id, r); render(); }
+  // 從封面取一個代表色，書背和年度的小書疊會用到
+  async function tint(id, src) {
+    const img = new Image(); img.src = src; try { await img.decode(); } catch (e) { return; }
+    const c = document.createElement('canvas'); c.width = c.height = 24; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0, 24, 24);
+    let d; try { d = g.getImageData(0, 0, 24, 24).data; } catch (e) { return; }
+    const bins = {}; for (let i = 0; i < d.length; i += 4) { const [h, s, l] = hsl(d[i], d[i + 1], d[i + 2]); const w = .12 + s * (1 - Math.abs(2 * l - 1)); const k = s < .12 ? 'n' : Math.round(h / 24) % 15; const b = bins[k] || (bins[k] = [0, 0, 0, 0]); b[0] += w; b[1] += d[i] * w; b[2] += d[i + 1] * w; b[3] += d[i + 2] * w; }
+    const b = Object.values(bins).sort((x, y) => y[0] - x[0])[0]; const [h, s, l] = hsl(b[1] / b[0], b[2] / b[0], b[3] / b[0]);
+    colors[id] = `hsl(${Math.round(h)} ${Math.round(Math.min(s, .29) * 100)}% ${Math.round(Math.min(.82, Math.max(.66, .56 + l * .3)) * 100)}%)`; writeLS('ht-colors', colors);
+  }
+  const hsl = (r, g, b) => { r /= 255; g /= 255; b /= 255; const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn; if (!d) return [40, 0, l];
+    const s = d / (1 - Math.abs(2 * l - 1)); let h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h *= 60; return [h < 0 ? h + 360 : h, s, l]; };
+  const usable = b => { const r = mem.get(b.id); return r && (!/^https:/.test(r.source || '') || r.source === b.cover_url) ? r : null; };
+  async function store(id, blob, source) {
+    const small = await shrinkImage(blob, 560); if (!small) return false;
+    const src = await new Promise(ok => { const f = new FileReader(); f.onload = () => ok(f.result); f.onerror = () => ok(null); f.readAsDataURL(small); }); if (!src) return false;
+    const { data, error } = await repo.sb.from('habit_book_covers').upsert({ book_id: id, mime: small.type, data: src.split(',')[1], source }, { onConflict: 'book_id' }).select('updated_at').single();
+    if (error) return false;
+    const r = { id, src, source, at: data.updated_at }; mem.set(id, r); await saveIDB(r); await tint(id, src); return true;
+  }
+  return {
+    load, drop,
+    src(b) { const r = usable(b); return r ? r.src : b.cover_url && !bad.has(b.cover_url) ? b.cover_url : null; },
+    color(b) { return colors[b.id] && this.src(b) ? colors[b.id] : palette(b); },
+    broken(url) { bad.add(url); },
+    isBroken(b) { return !!b.cover_url && !usable(b) && bad.has(b.cover_url); },
+    upload: (id, file) => store(id, file, 'upload'),
+    async sync() {
+      if (busy || !repo.user) return; busy = true;
+      try {
+        const { data, error } = await repo.sb.from('habit_book_covers').select('book_id,updated_at'); if (error) return;
+        const seen = new Set(data.map(r => r.book_id)); for (const id of [...mem.keys()]) if (!seen.has(id)) await drop(id);
+        for (const r of data) { const m = mem.get(r.book_id); if (m && m.at === r.updated_at) continue;
+          const q = await repo.sb.from('habit_book_covers').select('*').eq('book_id', r.book_id).single(); if (q.error) continue;
+          const o = { id: r.book_id, src: `data:${q.data.mime};base64,${q.data.data}`, source: q.data.source, at: r.updated_at }; mem.set(o.id, o); await saveIDB(o); await tint(o.id, o.src); render(); }
+        // 書店的圖：允許跨站讀取才存得成副本，不行就照樣直接顯示，一個月後再試
+        for (const b of repo.all('habit_books')) { if (!b.cover_url || usable(b) || bad.has(b.cover_url) || (mem.get(b.id) || {}).source === 'upload' || Date.now() - (tried[b.cover_url] || 0) < 2592e6) continue;
+          tried[b.cover_url] = Date.now(); writeLS('ht-cover-tried', tried);
+          try { const r = await fetch(b.cover_url, { mode: 'cors', credentials: 'omit', referrerPolicy: 'no-referrer' }); const bl = r.ok && await r.blob(); if (bl && /^image\//.test(bl.type) && await store(b.id, bl, b.cover_url)) render(); } catch (e) {} }
+      } finally { busy = false; }
+    },
+    async remove(b) { const a = await repo.sb.from('habit_book_covers').delete().eq('book_id', b.id); if (a.error) return false; if (b.cover_url) { const c = await repo.sb.from('habit_books').update({ cover_url: null }).eq('id', b.id); if (c.error) return false; } await drop(b.id); await repo.reload(); return true; },
+    clear() { mem.clear(); for (const k in colors) delete colors[k]; writeLS('ht-colors', {}); return tx('readwrite', s => s.clear()); }
+  };
+})();
+const GENRES = ['小說', '散文', '商業理財', '心理勵志', '人文社科', '歷史', '科普', '藝術設計', '生活風格', '旅遊', '漫畫'];
+const PAL = ['#C9DACD', '#EBDCB0', '#EFD3C7', '#C9DAE6', '#DAD0E4', '#E6D3BC', '#D3DDC0', '#EBCFD3', '#C8D8D8', '#E3DACB', '#D5D3E6', '#EFD9B9'];
+const palette = b => { const i = GENRES.indexOf(b.genre); return PAL[i > -1 ? i : hashN(b.genre || b.title) % PAL.length]; };
+const ORN = ['<path d="M4 9c8-6 16 6 24 0"/><circle cx="16" cy="3" r="1.500"/>', '<path d="M16 1v10M16 6c-4 0-6-2-7-4M16 9c4 0 6-2 7-4"/>', '<circle cx="16" cy="6" r="4"/><path d="M3 6h6M23 6h6"/>', '<path d="M3 10l7-7 6 6 5-5 8 6"/>'];
+function bk(b, { tag = 'span', attrs = '', cls = '', inner = '', eager = false } = {}) {
+  const s = covers.src(b); const body = s ? `<img src="${esc(s)}" alt="" ${s === b.cover_url ? `data-url="${esc(s)}" referrerpolicy="no-referrer"` : ''} ${eager ? '' : 'loading="lazy"'} decoding="async">`
+    : `<span class="dr"><b>${esc(b.title)}</b><svg viewBox="0 0 32 12" aria-hidden="true">${ORN[hashN(b.title) % ORN.length]}</svg><small>${esc(b.author || '')}</small></span>`;
+  return `<${tag} class="bk ${cls}" style="--c:${covers.color(b)}" ${attrs}>${inner}${body}</${tag}>`;
+}
+document.addEventListener('error', e => { const u = e.target && e.target.dataset && e.target.dataset.url; if (u) { covers.broken(u); render(); } }, true);
 
-/* ---------- 今天 ---------- */
-function habitCard(h, day) {
-  const k = KIND[h.kind] || KIND.check; const st = weekStats(h, mondayOf(day)); const dl = logs(h.id, day, day);
-  const head = (right = '') => `<div class="hc-head"><span class="ico ${k.tone}">${ic(k.icon)}</span><span class="t"><h3>${esc(h.name)}</h3><span class="cap">${esc(progressText(h, st))}${streak(h) > 1 ? ` · 連續 ${streak(h)} 天` : ''}</span></span>${right}</div>`;
-  const doneB = '<span class="done-badge">' + ic('check') + '完成</span>';
-  const editRow = (l, main, sub = '') => `<button type="button" class="lr" data-act="editlog" data-id="${esc(l.id)}"><span class="t"><b>${main}</b>${sub ? `<span class="cap">${sub}</span>` : ''}</span><span class="v">${ic('edit')}</span></button>`;
-  if (h.kind === 'exercise') {
-    return `<section class="card">${head(dl.length ? doneB : '')}
-      ${dl.length ? `<div>${dl.map(l => editRow(l, `${esc((l.detail || {}).type || '運動')} · ${fmtMin(l.value)}`, esc(l.note || ''))).join('')}</div>` : ''}
-      <button type="button" class="btn soft" data-act="log" data-hid="${esc(h.id)}">${ic('plus')}${dl.length ? '再記一次' : '記一次運動'}</button></section>`;
-  }
-  if (h.kind === 'sleep') {
-    const l = dl[dl.length - 1]; const ok = l && h.target ? +l.value >= +h.target : !!l;
-    return `<section class="card">${head(l ? (ok ? doneB : `<span class="tag">${fmtH(l.value)}</span>`) : '')}
-      ${l ? `<div>${editRow(l, `${esc((l.detail || {}).bed || '?')} 睡 → ${esc((l.detail || {}).wake || '?')} 起 · ${fmtH(l.value)}`, h.target ? `目標 ${h.target} 小時${esc(l.note ? ' · ' + l.note : '')}` : esc(l.note || ''))}</div>`
-        : `<div class="cap">記昨晚幾點睡、今天幾點起，會自動算時數${h.target ? `（目標 ${h.target} 小時）` : ''}。</div><button type="button" class="btn soft" data-act="log" data-hid="${esc(h.id)}">${ic('moon')}記錄睡眠</button>`}</section>`;
-  }
-  if (h.kind === 'reading') {
-    const m = sum(dl.map(l => l.value)); const tg = +h.target || 20; const pct = Math.min(100, m / tg * 100); const run = timer() && !timer().logged;
-    return `<section class="card">${head(m >= tg ? doneB : '')}
-      <div class="row"><div class="grow bar"><i style="width:${pct}%"></i></div><span class="cap">${m} / ${tg} 分</span></div>
-      ${dl.length ? `<div>${dl.map(l => editRow(l, fmtMin(l.value), (l.detail || {}).timer ? '計時器完成' : esc(l.note || '手動補記'))).join('')}</div>` : ''}
-      <div class="btns">${run ? `<a class="btn primary" href="#read">${ic('clock')}計時中，回去看</a>` : `<button type="button" class="btn ${m >= tg ? 'soft' : 'primary'}" data-act="starttimer">${ic('play')}開始 ${SET().reading_minutes || tg} 分鐘</button>`}
-      <button type="button" class="btn" data-act="log" data-hid="${esc(h.id)}">補記</button></div></section>`;
-  }
-  if (h.kind === 'handwriting') return copyCard(h, day, head(dl.length ? doneB : ''));
-  if (h.kind === 'number') {
-    const v = sum(dl.map(l => l.value));
-    return `<section class="card">${head(dl.length && (!h.target || v >= +h.target) ? doneB : '')}
-      ${dl.length ? `<div>${dl.map(l => editRow(l, `${esc(l.value)} ${esc(h.unit || '')}`, esc(l.note || ''))).join('')}</div>` : ''}
-      <button type="button" class="btn soft" data-act="log" data-hid="${esc(h.id)}">${ic('plus')}記錄${h.target ? `（目標 ${esc(h.target)} ${esc(h.unit || '')}）` : ''}</button></section>`;
-  }
-  // 打卡
-  const on = dl.length > 0;
-  return `<section class="card">${head()}
-    <button type="button" class="btn ${on ? 'primary' : ''} wide" data-act="toggle" data-hid="${esc(h.id)}" aria-pressed="${on}">${on ? ic('check') + '今天完成了' : '打卡'}</button></section>`;
+
+/* ================= 書 ================= */
+const books = () => repo.all('habit_books');
+const isDone = b => !!b.finished_on, isNow = b => !b.finished_on && !!b.started_on;
+const yearOf = b => b.finished_on ? +b.finished_on.slice(0, 4) : null;
+const monthOf = b => b.finished_on && b.finished_level !== 'year' ? +b.finished_on.slice(5, 7) : null;
+const byDone = (a, b) => (b.finished_on || '').localeCompare(a.finished_on || '') || (b.created_at || '').localeCompare(a.created_at || '');
+const inYear = y => books().filter(b => yearOf(b) === y).sort(byDone);
+const years = () => [...new Set(books().filter(isDone).map(yearOf))].sort((a, b) => b - a);
+const nowY = () => new Date().getFullYear();
+const dayDiff = (a, b) => Math.round((parseD(b) - parseD(a)) / 864e5) + 1;
+const dLong = s => { const d = parseD(s); return `${d.getFullYear() === nowY() ? '' : d.getFullYear() + '/'}${d.getMonth() + 1}/${d.getDate()}`; };
+const doneText = b => b.finished_level === 'year' ? `${yearOf(b)} 年` : b.finished_level === 'month' ? `${yearOf(b) === nowY() ? '' : yearOf(b) + ' 年 '}${monthOf(b)} 月` : dLong(b.finished_on);
+const genres = () => { const used = books().map(b => b.genre).filter(Boolean); return [...new Set([...GENRES, ...used])]; };
+
+/* ================= 插畫 ================= */
+const night = () => { const h = new Date().getHours(); return h < 6 || h >= 18; };
+const leaf = (x, y, a, s, c) => `<path class="ln ${c || 'fb'}" transform="translate(${x} ${y}) rotate(${a}) scale(${s || 1})" d="M0 0C3-6 12-7 17 0 12 6 3 6 0 0zM1 0h9"/>`;
+// 有臉的小書：白天醒著，晚上瞇著眼睛
+const buddy = (x, y, sleepy) => `<g transform="translate(${x} ${y})"><g class="breath"><rect class="ln fg" x="0" y="0" width="50" height="66" rx="9"/><path class="ln" d="M9 1v64"/><path d="M36 0h8v20l-4-4-4 4z" style="fill:light-dark(#D9A491,#B87A68)"/><rect class="ln fc" x="14" y="24" width="30" height="25" rx="9"/>${sleepy ? '<path class="ln" d="M20 35q2.500 2.400 5 0M33 35q2.500 2.400 5 0" stroke-width="1.700"/>' : '<circle class="dot" cx="23" cy="34" r="2"/><circle class="dot" cx="35" cy="34" r="2"/>'}<path class="ln" d="M26 ${sleepy ? 41 : 40}q3 ${sleepy ? 1.6 : 3} 6 0" stroke-width="1.500"/><g style="fill:light-dark(#EBB9A7,#A8705F)" opacity=".75"><circle cx="19.500" cy="40" r="2.300"/><circle cx="38.500" cy="40" r="2.300"/></g></g></g>`;
+const mug = (x, y) => `<g transform="translate(${x} ${y})"><g class="ln"><path class="puff" d="M9-6c-3-4 3-6 0-11"/><path class="puff" d="M17-6c-3-4 3-6 0-11"/></g><path class="ln fp" d="M0 0h26v13a8 8 0 0 1-8 8H8a8 8 0 0 1-8-8z"/><path class="ln" d="M26 4h3a5 5 0 0 1 0 10h-3"/></g>`;
+const cat = (x, y) => `<g transform="translate(${x} ${y})"><g class="breath"><path class="ln fm" d="M4 38C0 16 18 3 42 3c23 0 37 15 33 35z"/><path class="ln" d="M52 5c4 3 6 7 6 11M62 9c3 3 5 6 5 10"/><path class="ln fc" d="M2 26l-1-15 9 6c4-1.500 8-1.500 12 0l9-6-1 15c0 8-6 12-14 12S2 34 2 26z"/><path class="ln" d="M8 26q2.500 2.500 5 0M19 26q2.500 2.500 5 0"/><path class="ln" d="M14.500 30h3M16 30v2"/></g><path class="ln fm" d="M77 38H36c-6 0-6-8 0-8 11 0 22 3 33-3 7-3 12 6 8 11z"/></g>`;
+function sceneSvg() {
+  const nt = night();
+  const sky = nt ? '<path d="M96 30a17 17 0 1 0 15 25 13.500 13.500 0 0 1-15-25z" fill="var(--moon)"/><g fill="#EBDCB0"><circle cx="52" cy="58" r="1.300"/><circle cx="66" cy="40" r="1.500"/><circle cx="118" cy="82" r="1.300"/></g>'
+    : '<circle cx="104" cy="52" r="15" fill="var(--moon)"/><path d="M44 74a7 7 0 0 1 7-7 9.500 9.500 0 0 1 17-2 7 7 0 0 1 9 9z" fill="#fff" opacity=".8"/>';
+  return `<svg class="scene" viewBox="0 0 390 168.600" aria-hidden="true"><defs><clipPath id="win"><path d="M36 128V68a48 48 0 0 1 96 0v60z"/></clipPath></defs>
+  <g clip-path="url(#win)"><rect x="30" y="16" width="110" height="116" fill="${nt ? 'light-dark(#7189A0,#34475A)' : 'var(--sky)'}"/>${sky}<path d="M30 108c22-16 40-14 58-2 16-12 34-14 54-4v30H30z" fill="#fff" opacity="${nt ? .12 : .42}"/><path d="M30 120c30-10 70-10 110 0v14H30z" fill="#fff" opacity="${nt ? .12 : .4}"/></g>
+  <path class="ln" d="M36 128V68a48 48 0 0 1 96 0v60zM84 20v108M36 76h96"/><rect class="ln fb" x="27" y="128" width="114" height="8" rx="3"/>
+  <path class="ln" d="M322 0v26M322 24l-21 26M322 24l21 26"/>
+  <path class="ln" d="M306 54c-13 6-18 18-18 32 0 8-3 13-7 18M339 54c12 7 15 17 14 29M315 56c-5 10-5 17-3 26"/>
+  ${leaf(294, 64, 150, .9, 'fg')}${leaf(288, 82, 15, .8)}${leaf(287, 94, 165, .85, 'fg')}${leaf(281, 104, 105, .85)}${leaf(348, 62, -25, .85)}${leaf(353, 78, 165, .85, 'fg')}${leaf(353, 84, 70, .85)}${leaf(311, 70, 160, .75)}${leaf(312, 82, 85, .75, 'fg')}
+  <path class="ln fc" d="M300 50h44l-4 21a6 6 0 0 1-6 5h-24a6 6 0 0 1-6-5z"/><path class="ln" d="M301.500 57h41"/>
+  ${buddy(156, 102, nt)}
+  <rect class="ln fk" x="216" y="154" width="60" height="14" rx="3.500"/><path class="ln" d="M225 154v14"/><rect class="ln fm" x="221" y="142" width="50" height="12" rx="3.500"/><path class="ln" d="M262 142v12"/>${mug(231, 121)}
+  ${cat(294, 130)}</svg>`;
 }
-function copyCard(h, day, headHtml) {
-  const dl = logs(h.id, day, day); const done = dl[dl.length - 1];
-  const hl = done && (done.detail || {}).highlight_id ? repo.get('habit_highlights', done.detail.highlight_id) : pickFor(day);
-  const bk = bookOf(hl);
-  const sentence = hl ? `<blockquote class="quote">${esc(hl.text)}</blockquote><div class="cap">${esc(bk ? '《' + bk.title + '》' : '')}${hl.chapter ? ' · ' + esc(hl.chapter) : ''}${hl.copied_count ? ` · 抄過 ${hl.copied_count} 次` : ''}</div>` : '';
-  if (done) {
-    const p = (done.detail || {}).photo;
-    return `<section class="card">${headHtml}${sentence}${p ? `<img class="photo" data-photo="${esc(p)}" alt="抄寫的照片">` : ''}${done.note ? `<div class="note">${esc(done.note)}</div>` : ''}
-      <button type="button" class="btn ghost sm" data-act="editlog" data-id="${esc(done.id)}">${ic('edit')}修改這次抄寫</button></section>`;
+const PROPS = [
+  // 小盆栽、蠟燭、地球儀、仙人掌
+  `<svg class="prop" viewBox="0 0 70 86" aria-hidden="true"><path class="ln" d="M35 54V22M35 44c-8-3-12-9-13-16M35 38c8-3 12-9 13-16"/>${leaf(35, 23, -90, 1, 'fg')}${leaf(22, 29, -120, .9)}${leaf(48, 23, -60, .9, 'fg')}${leaf(34, 47, 200, .85, 'fg')}${leaf(36, 42, -20, .85)}<path class="ln fp" d="M20 56h30l-4 26a4 4 0 0 1-4 4H28a4 4 0 0 1-4-4z"/><path class="ln" d="M21 63h28"/></svg>`,
+  `<svg class="prop" viewBox="0 0 60 86" aria-hidden="true"><path class="puff" d="M30 38c-5-6 0-10 0-14 4 5 5 9 0 14z" fill="var(--moon)" style="opacity:.9"/><path class="ln" d="M30 40v6"/><path class="ln fc" d="M14 46h32v34a6 6 0 0 1-6 6H20a6 6 0 0 1-6-6z"/><rect class="ln fl" x="20" y="58" width="20" height="14" rx="4"/></svg>`,
+  `<svg class="prop" viewBox="0 0 76 86" aria-hidden="true"><path class="ln" d="M38 72v12M22 85.300h32M61 18a31 31 0 0 1-40 49"/><circle class="ln fk" cx="38" cy="40" r="25"/><path class="ln fg" d="M22 30c6-8 14-6 17-2s-3 8-8 8-5 6-9 4 -3-6 0-10zM42 46c5-3 14-2 15 2s-4 10-9 10-10-8-6-12z"/></svg>`,
+  `<svg class="prop" viewBox="0 0 60 86" aria-hidden="true"><path class="ln fg" d="M22 58V28a8 8 0 0 1 16 0v30z"/><path class="ln fg" d="M38 48h4a6 6 0 0 0 6-6v-5a3.500 3.500 0 0 0-7 0v4h-3M22 44h-3a6 6 0 0 1-6-6v-3a3.500 3.500 0 0 1 7 0v3h2"/><path class="ln" d="M27 30v4M33 38v4M27 46v4"/><path d="M30 20c-3-4-7-2-5 1 2 2 5 1 5-1zM30 20c3-4 7-2 5 1-2 2-5 1-5-1z" style="fill:light-dark(#E3AC9A,#B87A68)"/><path class="ln fm" d="M15 58h30l-3 24a4 4 0 0 1-4 4H22a4 4 0 0 1-4-4z"/></svg>`
+];
+
+/* ================= 分頁 ================= */
+const state = { tab: 'shelf', year: null, month: null, genre: '', find: '', q: '', filter: 'all', imp: null, top: 0 };
+const TABS = [['shelf', '書架', 'shelf'], ['year', '年度', 'year'], null, ['quiet', '靜讀', 'cup'], ['settings', '設定', 'gear']];
+const PARENT = { book: 'shelf', import: 'quiet' };
+function drawTabs() { const a = PARENT[state.tab] || state.tab; document.getElementById('navin').innerHTML = TABS.map(t => t ? `<a class="tab" href="#${t[0]}" ${t[0] === a ? 'aria-current="page"' : ''}>${ic(t[2])}${t[1]}</a>` : `<button type="button" id="fab" data-act="addbook"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12"/><path d="M12 7.300v9.400M7.300 12h9.400"/></svg>加一本</button>`).join(''); }
+const V = {};
+const backTo = (href, label) => `<a class="rb" href="#${href}" aria-label="${label}">${ic('left')}</a>`;
+
+/* ---------- 書架 ---------- */
+const shelfWidth = () => Math.min(520, innerWidth) - (innerWidth < 360 ? 28 : 36) - 18;
+const perRow = () => innerWidth >= 480 ? 4 : 3;
+const linkTo = b => `data-act="openbook" data-id="${esc(b.id)}" aria-label="${esc(b.title)}${b.author ? '，' + esc(b.author) : ''}"`;
+function coverRows(list, seed) {
+  const n = perRow(), rows = [];
+  for (let i = 0; i < list.length; i += n) { const r = list.slice(i, i + n);
+    rows.push(`<div class="books" style="--n:${n}">${r.map(b => `<span class="slot">${bk(b, { tag: 'button', attrs: 'type="button" ' + linkTo(b) })}</span>`).join('')}${r.length < n ? PROPS[(seed + rows.length) % PROPS.length] : ''}</div>`); }
+  return rows;
+}
+const spineOf = b => { const h = hashN(b.id + b.title); const px = [...b.title].reduce((n, c) => n + (c.charCodeAt(0) > 255 ? 13.6 : 7.6), 0); return { w: 27 + h % 12, h: Math.round(Math.min(160, Math.max(114, px + 52 + (h >> 4) % 22))) }; };
+function spineRows(list, seed) {
+  const W = shelfWidth() - 24, rows = []; let r = [], x = 0;
+  const flush = last => { if (!r.length) return; const left = W - x; const lean = r.length > 2 && left > 46;
+    rows.push(`<div class="books sps">${r.map((b, i) => { const s = spineOf(b); return `<button type="button" class="sp ${lean && i === r.length - 1 ? 'lean' : ''}" style="--w:${s.w}px;--h:${s.h}px;--c:${covers.color(b)}" ${linkTo(b)}><b>${esc(b.title)}</b><i></i></button>`; }).join('')}${last && left > 130 ? PROPS[(seed + rows.length) % PROPS.length] : ''}</div>`); r = []; x = 0; };
+  for (const b of list) { const w = spineOf(b).w + 3; if (x + w > W) flush(false); r.push(b); x += w; } flush(true);
+  return rows;
+}
+const mode = () => LOCAL.shelf === 'spine' ? 'spine' : 'cover';
+const shelf = (row, tag = '') => `<div class="shelf">${row}<div class="board"></div></div>`.replace('<div class="board"></div>', tag ? `<div class="board"><span class="tag">${tag}</span></div>` : '<div class="board"></div>');
+V.shelf = () => {
+  const all = books(), y = nowY(), g = state.genre, f = state.find.trim().toLowerCase();
+  const hit = b => (!g || b.genre === g) && (!f || [b.title, b.author, b.publisher, b.genre].some(x => String(x || '').toLowerCase().includes(f)));
+  const list = all.filter(hit), now = list.filter(isNow).sort((a, b) => b.started_on.localeCompare(a.started_on)), n = all.filter(b => yearOf(b) === y).length;
+  const rowsOf = mode() === 'spine' ? spineRows : coverRows; const used = [...new Set(all.map(b => b.genre).filter(Boolean))];
+  let html = `<header class="top"><div><h1>我的書架</h1>${all.length ? `<a class="cap" href="#year">${y} 年讀了 ${n} 本${ic('right')}</a>` : '<div class="cap">讀過的書，一本一本放上來</div>'}</div>
+    ${all.length ? `<div class="seg" role="group" aria-label="書怎麼擺"><button type="button" class="${mode() === 'cover' ? 'on' : ''}" data-act="mode" data-m="cover" aria-pressed="${mode() === 'cover'}">封面</button><button type="button" class="${mode() === 'spine' ? 'on' : ''}" data-act="mode" data-m="spine" aria-pressed="${mode() === 'spine'}">書背</button></div>` : ''}</header>`;
+  const canFind = all.length >= 12;
+  if (canFind && (state.finding || state.find)) html += `<label class="field search">${ic('search')}<input id="find" type="search" enterkeyhint="search" placeholder="找書名或作者" value="${esc(state.find)}" aria-label="找書名或作者"></label>`;
+  if (used.length > 1 && all.length >= 6) html += `<div class="chips scroll">${canFind ? `<button type="button" class="chip" style="padding:7px 12px" data-act="find" aria-label="找書" aria-expanded="${!!state.finding}">${ic('search')}</button>` : ''}<button type="button" class="chip ${g ? '' : 'on'}" data-act="genre" data-g="">全部</button>${genres().filter(x => used.includes(x)).map(x => `<button type="button" class="chip ${g === x ? 'on' : ''}" data-act="genre" data-g="${esc(x)}">${esc(x)}</button>`).join('')}</div>`;
+  let sh = '', seed = 0;
+  for (const b of now) sh += shelf(`<div class="now">${bk(b, { tag: 'button', attrs: 'type="button" ' + linkTo(b), inner: '<span class="ribbon"></span>', eager: true })}<div class="in"><b>${esc(b.title)}</b><span class="cap">${dLong(b.started_on)} 開始，${b.started_on > today() ? '還沒到' : `第 ${dayDiff(b.started_on, today())} 天`}</span><button type="button" class="btn sm" data-act="finish" data-id="${esc(b.id)}">${ic('check')}讀完了</button></div></div>`, '<b>正在讀</b>');
+  for (const yy of years()) { const l = list.filter(b => yearOf(b) === yy).sort(byDone); if (!l.length) continue; const rows = rowsOf(l, seed++); sh += rows.map((r, i) => shelf(r, i === 0 ? `<b>${yy}</b>　${l.length} 本` : '')).join(''); }
+  const un = list.filter(b => !b.finished_on && !b.started_on); if (un.length) sh += rowsOf(un, seed++).map((r, i) => shelf(r, i === 0 ? '<b>還沒填日期</b>' : '')).join('');
+  if (!all.length) sh = shelf(`<div class="books" style="align-items:center;justify-content:center;min-height:178px"><div style="text-align:center;padding-bottom:18px"><p style="margin:0 0 4px;font-weight:600">第一本要放哪本書？</p><p class="cap" style="margin:0 0 12px">也可以把書名和版本告訴 Claude</p><button type="button" class="btn primary" data-act="addbook">${ic('plus')}加一本</button></div></div>`) + shelf(`<div class="books">${PROPS[0].replace('margin-left:auto', '')}${PROPS[2]}</div>`);
+  else if (!sh) sh = shelf('<div class="books" style="align-items:center;justify-content:center"><p class="cap">沒有符合的書</p></div>');
+  return html + sceneSvg() + `<div class="case">${sh}</div>`;
+};
+
+/* ---------- 一本書 ---------- */
+V.book = id => {
+  const b = repo.get('habit_books', id); if (!b) return `<header class="top">${backTo('shelf', '回到書架')}</header><div class="card empty">找不到這本書</div>`;
+  const hls = highlights().filter(h => h.book_id === id).sort((a, c) => (a.sort_order ?? 0) - (c.sort_order ?? 0) || (a.created_at || '').localeCompare(c.created_at || ''));
+  const span = b.started_on && b.finished_on && !b.finished_level && b.finished_on >= b.started_on ? dayDiff(b.started_on, b.finished_on) : isNow(b) && b.started_on <= today() ? dayDiff(b.started_on, today()) : 0;
+  const ed = [['出版社', b.publisher], ['版本', b.edition], ['ISBN', b.isbn]].filter(x => x[1]);
+  const cv = covers.src(b) ? '' : b.cover_note ? `<p class="cap" style="text-align:center;margin:0">${esc(b.cover_note)}</p>` : `<p class="cap" style="text-align:center;margin:0">${covers.isBroken(b) ? '書店的書封現在讀不到，先用畫的' : '書封還沒找，跟 Claude 說「找這本的書封」就會補上'}</p>`;
+  return `<header class="top">${backTo('shelf', '回到書架')}<button type="button" class="btn sm" data-act="editbook" data-id="${esc(id)}">編輯</button></header>
+  <div class="stage" style="--c:${covers.color(b)}"><div class="glow"></div>${bk(b, { eager: true, inner: isNow(b) ? '<span class="ribbon"></span>' : '' })}<div class="bar2"></div></div>
+  <div class="bt"><h1>${esc(b.title)}</h1>${b.author ? `<div class="cap" style="font-size:15px">${esc(b.author)}</div>` : ''}${b.genre ? `<span class="gen">${esc(b.genre)}</span>` : ''}</div>${cv}
+  <div class="facts"><div><span>開始</span><b>${b.started_on ? dLong(b.started_on) : '–'}</b></div><div><span>讀完</span>${b.finished_on ? `<b class="${b.finished_level ? 'zh' : ''}">${doneText(b)}</b>` : `<b class="zh">${isNow(b) ? '還在讀' : '–'}</b>`}</div><div><span>${isNow(b) ? '讀到今天' : '讀了'}</span><b>${span ? `${span}<small>天</small>` : '–'}</b></div></div>
+  ${isNow(b) ? `<button type="button" class="btn primary" data-act="finish" data-id="${esc(id)}">${ic('check')}讀完了</button>` : ''}
+  <section class="card"><h2>心得</h2>${b.note ? `<p class="prose">${esc(b.note)}</p>` : `<p class="cap" style="margin:0">想到什麼就寫什麼，一句也可以。</p>`}<button type="button" class="btn soft sm" style="align-self:flex-start" data-act="notebook" data-id="${esc(id)}">${ic('pen')}${b.note ? '修改心得' : '寫心得'}</button></section>
+  ${ed.length ? `<section class="card"><h2>這一版</h2><dl class="kv">${ed.map(x => `<dt>${x[0]}</dt><dd>${esc(x[1])}</dd>`).join('')}</dl></section>` : ''}
+  <section class="card"><div class="row between"><h2>劃線</h2><button type="button" class="btn soft sm" data-act="addhl" data-book="${esc(id)}">${ic('plus')}加一句</button></div>${hls.length ? `<div>${hls.map(h => hlRow(h, false)).join('')}</div>` : '<p class="cap" style="margin:0">喜歡的句子可以抄進來，靜讀頁每天會挑一句給你抄。</p>'}</section>`;
+};
+
+/* ---------- 年度 ---------- */
+V.year = () => {
+  const ys = years(), y = state.year || nowY(), l = inYear(y), top = Math.max(nowY(), ys[0] || 0), low = Math.min(nowY(), ys[ys.length - 1] || nowY());
+  const head = `<header class="top"><h1>年度閱讀</h1><div class="yr"><button type="button" data-act="yr" data-n="-1" aria-label="前一年" ${y <= low ? 'disabled' : ''}>${ic('left')}</button><span>${y} 年</span><button type="button" data-act="yr" data-n="1" aria-label="後一年" ${y >= top ? 'disabled' : ''}>${ic('right')}</button></div></header>`;
+  const prev = ys.includes(y - 1) ? inYear(y - 1).length : null;
+  // 書塔：這一年讀完的每一本，最早讀完的在最下面
+  const th = Math.max(4, Math.min(19, Math.floor(178 / Math.max(l.length, 1)) - 1));
+  const tower = l.map((b, i) => { const h = hashN(b.id + 'w'); return `<i style="--h:${th}px;--w:${68 + h % 27}%;--x:${(h >> 5) % 13 - 6}px;--c:${covers.color(b)};--i:${l.length - 1 - i}"></i>`; }).join('');
+  let html = head + `<section class="yhero"><div class="l"><p>${y === nowY() ? '今年讀完' : '這一年讀完'}</p><p class="big">${l.length}<small>本</small></p><p class="cap">${prev !== null ? `${y - 1} 年是 ${prev} 本` : l.length ? '每一本都疊在這裡' : '讀完第一本，這裡就會開始疊起來'}</p></div>
+    <div class="tower" role="img" aria-label="${l.length} 本書疊成一疊"><svg viewBox="-1 -1 52 68" style="margin-bottom:-1px">${buddy(0, 0, night())}</svg>${tower}</div></section>`;
+  if (l.length) {
+    const m = Array.from({ length: 12 }, (_, i) => l.filter(b => monthOf(b) === i + 1)), mx = Math.max(...m.map(a => a.length), 1), ph = Math.max(5, Math.min(17, Math.floor(146 / mx) - 1.5)), noM = l.filter(b => !monthOf(b)).length;
+    const sel = state.month && m[state.month - 1].length ? state.month : null, best = m.map((a, i) => [a.length, i + 1]).filter(a => a[0] === mx).map(a => a[1]);
+    const cap = sel ? `${sel} 月讀完 ${m[sel - 1].length} 本：${m[sel - 1].slice().reverse().map(b => esc(b.title)).join('、')}` : best.length && m.some(a => a.length) ? `${best.length > 2 ? '點一個月份看讀了哪幾本' : `${best.join(' 月和 ')} 月讀最多，${best.length > 1 ? '各 ' : ''}${mx} 本。點月份看書名`}` : '';
+    if (m.some(a => a.length)) html += `<section class="card"><div><h2>每個月讀完幾本</h2><p class="cap" style="margin:3px 0 0" aria-live="polite">${cap}</p></div>
+      <div class="months" style="--ph:${Math.round(mx * (ph + 1.5) + 34)}px">${m.map((a, i) => `<button type="button" class="pile ${sel === i + 1 ? 'on' : ''}" data-act="month" data-m="${i + 1}" ${a.length ? '' : 'disabled style="opacity:1"'} aria-label="${i + 1} 月 ${a.length} 本">${a.length ? `<span>${a.length}</span>` : ''}${a.map(b => `<i style="--h:${ph}px;--c:${covers.color(b)}"></i>`).join('')}</button>`).join('')}<div class="mb"></div>${m.map((a, i) => `<span class="mx ${sel === i + 1 ? 'on' : ''}">${i + 1}</span>`).join('')}</div>${noM ? `<p class="cap" style="margin:0">另有 ${noM} 本只記得年份，沒有放進月份。</p>` : ''}</section>`;
+    const gs = {}; for (const b of l) { const k = b.genre || '沒填類型'; gs[k] = (gs[k] || 0) + 1; } const ge = Object.entries(gs).sort((a, b) => (a[0] === '沒填類型') - (b[0] === '沒填類型') || b[1] - a[1]), gm = Math.max(...ge.map(x => x[1]));
+    html += `<section class="card"><h2>讀了哪些類型</h2><div class="hb">${ge.map(([k, n]) => `<span>${esc(k)}</span><u style="width:${n / gm * 100}%"></u><b>${n} 本</b>`).join('')}</div></section>`;
+    html += `<section class="card"><h2>這一年的書</h2><div class="wall">${l.map(b => bk(b, { tag: 'button', attrs: 'type="button" ' + linkTo(b) })).join('')}</div></section>`;
   }
-  if (!hl) return `<section class="card">${headHtml}<div class="cap">劃線庫還是空的。讀完一本書，把 Kobo 匯出的劃線檔放進來，每天就會從裡面挑一句給你抄。</div>
-    <div class="btns"><a class="btn soft" href="#import">${ic('upload')}匯入劃線</a><button type="button" class="btn" data-act="log" data-hid="${esc(h.id)}">直接打卡</button></div></section>`;
-  return `<section class="card">${headHtml}<div class="lab">今天這句，用紙筆慢慢抄一次</div>${sentence}
-    <div class="btns"><button type="button" class="btn primary" data-act="log" data-hid="${esc(h.id)}" data-hl="${esc(hl.id)}">${ic('pen')}抄完了</button>
-    <button type="button" class="btn" data-act="nextpick" data-day="${esc(day)}">${ic('refresh')}換一句</button></div></section>`;
-}
-function weekSummaryLines(mon) {
-  return items().map(h => { const st = weekStats(h, mon);
-    if (h.kind === 'exercise') return `${h.name}：${st.count} 次，共 ${fmtMin(st.total)}${h.weekly_goal ? (st.goalMet ? '，達標' : `（目標 ${h.weekly_goal} 次）`) : ''}`;
-    if (h.kind === 'sleep') return st.avg ? `${h.name}：平均 ${fmtH(st.avg)}（記了 ${st.daysDone} 天）` : `${h.name}：這週沒有記錄`;
-    if (h.kind === 'reading') return `${h.name}：${st.daysDone} 天，共 ${fmtMin(st.total)}`;
-    if (h.kind === 'handwriting') return `${h.name}：抄了 ${st.daysDone} 句`;
-    if (h.kind === 'number') return `${h.name}：${st.daysDone} 天，合計 ${Math.round(st.total * 10) / 10} ${h.unit || ''}`;
-    return `${h.name}：${st.daysDone} 天`; });
-}
-V.today = () => {
-  const t = today(); const day = state.day || t; const s = SET(); const hs = items();
-  const now = new Date(); const nowHM = `${pad2(now.getHours())}:${pad2(now.getMinutes())}`;
-  const rd = itemOf('reading'); const readToday = rd ? sum(logs(rd.id, t, t).map(l => l.value)) : 0;
-  const showRemind = day === t && rd && s.reading_time && nowHM >= s.reading_time && readToday < (+rd.target || 20) && !(timer() && !timer().logged);
-  const mon = mondayOf(t), lastMon = addD(mon, -7); const dow = (parseD(t).getDay() + 6) % 7;
-  const showWeek = day === t && dow <= 2 && s.seen_week !== mon && logs(null, lastMon, addD(mon, -1)).length > 0;
-  let html = `<header class="stack" style="gap:4px"><div class="dayhead"><button type="button" class="nav" data-act="day" data-n="-1" aria-label="前一天">${ic('chev', 'rot90')}</button>
-    <div class="grow"><div class="cap">${day === t ? '今天' : day === addD(t, -1) ? '昨天' : '補記'}</div><h1>${mdw(day)}</h1></div>
-    ${day < t ? `<button type="button" class="nav" data-act="day" data-n="1" aria-label="後一天">${ic('chev', 'rot-90')}</button>` : '<span style="width:40px"></span>'}</div>
-    ${day !== t ? `<button type="button" class="back" data-act="day" data-n="0">${ic('chev', 'rot90')}回到今天</button>` : ''}</header>`;
-  if (showRemind) html += `<section class="card amber"><div class="row">${ic('bell')}<b class="grow">${s.reading_time} 了，還沒靜心閱讀</b></div><div class="cap">手機放旁邊，讀 ${s.reading_minutes || rd.target || 20} 分鐘就好。</div><button type="button" class="btn primary" data-act="starttimer">${ic('play')}現在開始</button></section>`;
-  if (showWeek) html += `<section class="card soft"><div class="row between"><h2>上週小結 ${md(lastMon)}–${md(addD(lastMon, 6))}</h2></div>
-    <div class="stack" style="gap:4px">${weekSummaryLines(lastMon).map(x => `<div>${esc(x)}</div>`).join('')}</div>
-    <div class="btns"><a class="btn sm" href="#summary" data-act="gosummary" data-week="${lastMon}">看圖表</a><button type="button" class="btn sm ghost" data-act="seenweek">知道了</button></div></section>`;
-  if (!hs.length) html += `<div class="card empty">${repo.synced ? '還沒有習慣，到「設定」新增一個吧' : '正在載入…'}</div>`;
-  html += hs.map(h => habitCard(h, day)).join('');
+  if (ys.length > 1) { const seq = []; for (let k = low; k <= top; k++) seq.push([k, inYear(k).length]); const s = seq.slice(-6), mm = Math.max(...s.map(x => x[1]), 1);
+    html += `<section class="card"><h2>歷年</h2><div class="ys">${s.map(([k, n]) => `<button type="button" class="${k === y ? 'on' : ''}" data-act="goyear" data-y="${k}" aria-label="${k} 年 ${n} 本"><b>${n}</b><i style="height:${Math.round(n / mm * 96)}px"></i><span>${k}</span></button>`).join('')}</div></section>`; }
   return html;
 };
 
-/* ---------- 閱讀 ---------- */
-V.read = () => {
-  const s = SET(); const rd = itemOf('reading'); const hw = itemOf('handwriting'); const t = timer(); const run = t && !t.logged;
-  const mins = s.reading_minutes || (rd && rd.target) || 20; const sec = run ? Math.ceil(timerLeft() / 1000) : mins * 60;
-  const todayMin = rd ? sum(logs(rd.id, today(), today()).map(l => l.value)) : 0;
-  let html = `<header><h1>閱讀</h1><div class="cap">慢下來讀，把喜歡的句子留下來</div></header>
-  <section class="card"><div class="row between"><h2>靜心閱讀</h2><span class="cap">今天 ${todayMin} 分鐘</span></div>
+/* ---------- 靜讀：計時、每日抄寫、劃線庫 ---------- */
+const daysThisWeek = h => { const mon = mondayOf(today()); return new Set(logs(h.id, mon, addD(mon, 6)).map(l => l.date)).size; };
+const editRow = (l, main, sub = '') => `<button type="button" class="lr" data-act="editlog" data-id="${esc(l.id)}"><span class="t"><b>${main}</b>${sub ? `<span class="cap">${sub}</span>` : ''}</span>${ic('right')}</button>`;
+function copyCard(h) {
+  const day = today(), dl = logs(h.id, day, day), done = dl[dl.length - 1];
+  const hl = done && (done.detail || {}).highlight_id ? repo.get('habit_highlights', done.detail.highlight_id) : pickFor(day), b = bookOf(hl), n = daysThisWeek(h);
+  const head = `<div class="row between"><div><h2>每日抄寫</h2>${n ? `<div class="cap">這週抄了 ${n} 天</div>` : ''}</div>${done ? `<span class="done-badge">${ic('check')}今天抄好了</span>` : ''}</div>`;
+  const line = hl ? `<blockquote class="quote">${esc(hl.text)}</blockquote><div class="cap">${b ? '《' + esc(b.title) + '》' : ''}${hl.chapter ? ' ' + esc(hl.chapter) : ''}${hl.copied_count ? `，抄過 ${hl.copied_count} 次` : ''}</div>` : '';
+  if (done) { const p = (done.detail || {}).photo;
+    return `<section class="card">${head}${line}${p ? `<img class="photo" data-photo="${esc(p)}" alt="抄寫的照片">` : ''}${done.note ? `<div class="note">${esc(done.note)}</div>` : ''}<button type="button" class="btn ghost sm" data-act="editlog" data-id="${esc(done.id)}">修改這次抄寫</button></section>`; }
+  if (!hl) return `<section class="card">${head}<p class="cap" style="margin:0">劃線庫有句子之後，每天會挑一句給你用紙筆慢慢抄。</p></section>`;
+  return `<section class="card">${head}${line}<div class="btns"><button type="button" class="btn primary" data-act="log" data-hid="${esc(h.id)}" data-hl="${esc(hl.id)}">抄好了</button><button type="button" class="btn" data-act="nextpick">${ic('refresh')}換一句</button></div></section>`;
+}
+V.quiet = () => {
+  const s = SET(), rd = itemOf('reading'), hw = itemOf('handwriting'), t = timer(), run = t && !t.logged;
+  const mins = +s.reading_minutes || 20, sec = run ? Math.ceil(timerLeft() / 1000) : mins * 60, dl = rd ? logs(rd.id, today(), today()) : [], m = sum(dl.map(l => l.value));
+  let html = `<header class="top"><h1>靜讀</h1></header>
+  <section class="card"><div class="row between"><h2>靜心閱讀</h2><span class="cap">今天 ${m} 分鐘</span></div>
    <div class="timer"><div class="big" id="tnum">${pad2(Math.floor(sec / 60))}:${pad2(sec % 60)}</div>
-   ${run ? `<div class="bar" style="width:100%"><i id="tbar" style="width:${100 - timerLeft() / (t.dur * 600)}%"></i></div><div class="cap">到時間會響一聲並自動打卡。可以關螢幕，回來時會照實際時間算。</div>
-     <div class="btns" style="width:100%"><button type="button" class="btn" data-act="stoptimer">${ic('stop')}提前結束並記錄</button><button type="button" class="btn ghost" data-act="canceltimer">放棄</button></div>`
-     : `<div class="chips" role="radiogroup" aria-label="分鐘">${[10, 15, 20, 30, 45].map(n => `<button type="button" class="chip ${n === mins ? 'on' : ''}" role="radio" aria-checked="${n === mins}" data-act="setmins" data-n="${n}">${n} 分</button>`).join('')}</div>
-     <button type="button" class="btn primary wide" data-act="starttimer">${ic('play')}開始靜心閱讀</button><div class="cap">手機放旁邊，只讀書。</div>`}</div></section>`;
-  if (hw) html += copyCard(hw, today(), `<div class="hc-head"><span class="ico rose">${ic('pen')}</span><span class="t"><h2>今日抄寫</h2><span class="cap">${esc(progressText(hw, weekStats(hw, mondayOf(today()))))}</span></span></div>`);
-  html += libraryHtml();
-  return html;
+   ${run ? `<div class="bar" style="width:100%"><i id="tbar" style="width:${100 - timerLeft() / (t.dur * 600)}%"></i></div><div class="cap">時間到會響一聲並記下來，關掉螢幕也會照實際時間算。</div>
+     <div class="btns" style="width:100%"><button type="button" class="btn" data-act="stoptimer">${ic('stop')}先讀到這裡</button><button type="button" class="btn ghost" data-act="canceltimer">不記這次</button></div>`
+     : `<div class="seg" style="width:100%" role="group" aria-label="讀幾分鐘">${[10, 15, 20, 30, 45].map(n => `<button type="button" style="padding:0" class="${n === mins ? 'on' : ''}" aria-pressed="${n === mins}" data-act="setmins" data-n="${n}">${n} 分</button>`).join('')}</div>
+     <button type="button" class="btn primary wide" data-act="starttimer">${ic('play')}開始</button>`}</div>
+   ${dl.length ? `<div>${dl.map(l => editRow(l, fmtMin(l.value), (l.detail || {}).timer ? '' : esc(l.note || '自己補記'))).join('')}</div>` : ''}
+   ${rd && !run ? `<button type="button" class="btn ghost sm" data-act="log" data-hid="${esc(rd.id)}">補記一段閱讀</button>` : ''}</section>`;
+  if (hw) html += copyCard(hw);
+  return html + libraryHtml();
 };
 function libraryHtml() {
-  const books = repo.all('habit_books'); const hls = highlights();
-  const tags = [...new Set(hls.flatMap(h => h.tags || []))].sort();
-  const filtering = state.q || state.filter !== 'all';
+  const hls = highlights(), tags = [...new Set(hls.flatMap(h => h.tags || []))].sort(), filtering = state.q || state.filter !== 'all';
   return `<section class="card"><div class="row between"><h2>劃線庫</h2><a class="btn sm soft" href="#import">${ic('upload')}匯入</a></div>
-   ${hls.length ? `<div class="field search">${ic('search')}<input id="q" type="search" placeholder="搜尋劃線、筆記、書名" value="${esc(state.q)}" aria-label="搜尋劃線"></div>
-   <div class="chips scroll"><button type="button" class="chip ${state.filter === 'all' ? 'on' : ''}" data-act="filter" data-f="all">全部 ${hls.length}</button>
-   <button type="button" class="chip ${state.filter === 'star' ? 'on' : ''}" data-act="filter" data-f="star">${ic('star')}星號</button>
+   ${hls.length ? `<label class="field search">${ic('search')}<input id="q" type="search" placeholder="找劃線、筆記、書名" value="${esc(state.q)}" aria-label="找劃線"></label>
+   <div class="chips scroll"><button type="button" class="chip ${state.filter === 'all' ? 'on' : ''}" data-act="filter" data-f="all">全部 ${hls.length}</button><button type="button" class="chip ${state.filter === 'star' ? 'on' : ''}" data-act="filter" data-f="star">${ic('star')}星號</button>
    ${tags.map(t => `<button type="button" class="chip ${state.filter === 'tag:' + t ? 'on' : ''}" data-act="filter" data-f="tag:${esc(t)}">#${esc(t)}</button>`).join('')}</div>` : ''}
-   <div id="libres">${filtering ? hlResults() : booksHtml(books, hls)}</div></section>`;
+   <div id="libres">${filtering ? hlResults() : booksHtml(hls)}</div></section>`;
 }
-function booksHtml(books, hls) {
-  if (!books.length) return `<div class="empty">還沒有書。讀完一本，到 Kobo 官網的「我的書籍」把那本書的附註匯出成 Markdown 或 TXT，再按右上角「匯入」。</div>`;
-  return books.slice().sort((a, b) => (b.finished_on || b.created_at || '').localeCompare(a.finished_on || a.created_at || ''))
-    .map(b => { const n = hls.filter(h => h.book_id === b.id).length; return `<a class="book" href="#book:${esc(b.id)}"><span class="spine">${ic('book')}</span><span class="t"><b>${esc(b.title)}</b><span class="cap">${esc(b.author || '')}${b.author ? ' · ' : ''}${n} 句${b.finished_on ? ' · ' + md(b.finished_on) + ' 讀完' : ''}</span></span>${ic('chev', 'rot-90')}</a>`; }).join('');
+function booksHtml(hls) {
+  const l = books().map(b => [b, hls.filter(h => h.book_id === b.id).length]).filter(x => x[1]).sort((a, b) => byDone(a[0], b[0]));
+  return l.length ? l.map(([b, n]) => `<a class="lr" href="#book:${esc(b.id)}">${bk(b)}<span class="t"><b>${esc(b.title)}</b><span class="cap">${n} 句</span></span>${ic('right')}</a>`).join('') : '<p class="cap" style="margin:0">還沒有劃線。可以在書的頁面加一句，或匯入 Kobo 的劃線檔。</p>';
 }
+
 function hlMatches() {
   const q = state.q.trim().toLowerCase(); const f = state.filter;
   return highlights().filter(h => {
@@ -584,35 +748,21 @@ function hlMatches() {
 }
 function hlResults() { const l = hlMatches(); return l.length ? `<div class="cap">${l.length} 句</div>` + l.slice(0, 200).map(h => hlRow(h, true)).join('') : '<div class="empty">找不到符合的劃線</div>'; }
 function hlRow(h, showBook) {
-  const b = showBook ? bookOf(h) : null;
-  return `<div class="hl"><blockquote class="quote sm">${esc(h.text)}</blockquote>
-   ${h.note ? `<div class="note">${esc(h.note)}</div>` : ''}
-   <div class="row"><span class="grow cap">${b ? '《' + esc(b.title) + '》' : ''}${h.chapter ? (b ? ' · ' : '') + esc(h.chapter) : ''}${(h.tags || []).map(t => ` #${esc(t)}`).join('')}${h.copied_count ? ` · 抄過 ${h.copied_count} 次` : ''}</span>
-   <span class="acts"><button type="button" class="${h.starred ? 'star-on' : ''}" data-act="star" data-id="${esc(h.id)}" aria-label="${h.starred ? '取消星號' : '加星號'}" aria-pressed="${!!h.starred}">${ic('star')}</button>
-   <button type="button" data-act="pickthis" data-id="${esc(h.id)}" aria-label="今天抄這句">${ic('pen')}</button>
-   <button type="button" data-act="edithl" data-id="${esc(h.id)}" aria-label="編輯">${ic('edit')}</button></span></div></div>`;
+  const b = showBook ? bookOf(h) : null, meta = [b && '《' + esc(b.title) + '》', h.chapter && esc(h.chapter), ...(h.tags || []).map(t => '#' + esc(t)), h.copied_count && `抄過 ${h.copied_count} 次`].filter(Boolean).join('　');
+  return `<div class="hl"><blockquote class="quote sm">${esc(h.text)}</blockquote>${h.note ? `<div class="note">${esc(h.note)}</div>` : ''}${meta ? `<div class="cap">${meta}</div>` : ''}
+   <div class="acts" style="margin-left:-7px"><button type="button" data-act="pickthis" data-id="${esc(h.id)}">今天抄這句</button><button type="button" data-act="edithl" data-id="${esc(h.id)}">修改</button><span class="grow"></span><button type="button" class="${h.starred ? 'star-on' : ''}" style="color:${h.starred ? '' : 'var(--sub)'}" data-act="star" data-id="${esc(h.id)}" aria-label="${h.starred ? '取消星號' : '加星號'}" aria-pressed="${!!h.starred}">${ic('star')}</button></div></div>`;
 }
-V.book = id => {
-  const b = repo.get('habit_books', id); if (!b) return `<a class="back" href="#read">${ic('chev', 'rot90')}閱讀</a><div class="card empty">找不到這本書</div>`;
-  const hls = highlights().filter(h => h.book_id === id).sort((a, c) => (a.sort_order ?? 0) - (c.sort_order ?? 0) || (a.created_at || '').localeCompare(c.created_at || ''));
-  return `<a class="back" href="#read">${ic('chev', 'rot90')}閱讀</a>
-  <header class="row between" style="align-items:flex-start"><div><h1>${esc(b.title)}</h1><div class="cap">${esc(b.author || '')}${b.author ? ' · ' : ''}${hls.length} 句${b.finished_on ? ' · ' + md(b.finished_on) + ' 讀完' : ''}</div></div>
-  <button type="button" class="btn sm" data-act="editbook" data-id="${esc(b.id)}">${ic('edit')}編輯</button></header>
-  ${b.note ? `<div class="note">${esc(b.note)}</div>` : ''}
-  <section class="card">${hls.length ? hls.map(h => hlRow(h, false)).join('') : '<div class="empty">這本還沒有劃線</div>'}
-  <div class="btns"><button type="button" class="btn sm" data-act="addhl" data-book="${esc(b.id)}">${ic('plus')}手動加一句</button><a class="btn sm" href="#import">${ic('upload')}再匯入</a></div></section>`;
-};
 
 /* ---------- 匯入 ---------- */
 V.import = () => {
   const im = state.imp; const books = repo.all('habit_books');
-  let html = `<a class="back" href="#read">${ic('chev', 'rot90')}閱讀</a><header><h1>匯入劃線</h1><div class="cap">讀完一本匯一次。到 Kobo 官網登入 →「我的書籍」→ 那本書的「匯出附註」，選 Markdown 或 TXT，下載後放進來。</div></header>`;
+  let html = `<header class="top" style="justify-content:flex-start">${backTo('quiet', '回到靜讀')}<h1>匯入劃線</h1></header><p class="cap" style="margin:0">放進從 Kobo 閱讀器匯出的劃線檔，或直接貼上文字。</p>`;
   if (!im || !im.items) {
     html += `<section class="card"><label class="field"><span class="lab">選檔案（.md、.txt、.html）</span><input type="file" id="impFile" accept=".md,.markdown,.txt,.html,.htm,text/plain,text/markdown,text/html"></label>
     <div class="lab" style="text-align:center">或</div>
     <label class="field"><span class="lab">直接貼上文字</span><textarea id="impText" class="big" placeholder="把匯出檔的內容貼在這裡">${esc((im && im.raw) || '')}</textarea></label>
     <button type="button" class="btn primary" data-act="parse">讀取劃線</button>
-    <div class="cap">讀完會先給你看整理結果，確認後才存。版面看起來不對的話，可以逐句修改或取消勾選。</div></section>`;
+    <p class="cap" style="margin:0">會先給你看整理結果，確認後才存。</p></section>`;
     return html;
   }
   const on = im.items.filter(x => x.on).length;
@@ -625,7 +775,7 @@ V.import = () => {
    <div class="row between"><span class="cap">找到 ${im.items.length} 句，已勾選 ${on} 句${im.dups ? `（${im.dups} 句和劃線庫重複，已取消勾選）` : ''}</span><button type="button" class="btn sm ghost" data-act="impall">${on === im.items.length ? '全不選' : '全選'}</button></div></section>
   <section class="card">${im.items.length ? im.items.map((x, i) => `<div class="imp-row ${x.on ? '' : 'off'}"><input type="checkbox" data-act="impon" data-i="${i}" ${x.on ? 'checked' : ''} aria-label="匯入第 ${i + 1} 句">
     <div class="t"><span class="txt">${esc(x.text)}</span>${x.chapter ? `<span class="cap">${esc(x.chapter)}</span>` : ''}${x.note ? `<span class="cap">筆記：${esc(x.note)}</span>` : ''}</div>
-    <button type="button" class="btn sm ghost" data-act="impedit" data-i="${i}" aria-label="修改第 ${i + 1} 句">${ic('edit')}</button></div>`).join('') : '<div class="empty">沒有讀到劃線。可以把檔案內容貼上來看看，或把檔案給 Claude 調整讀取方式。</div>'}</section>
+    <button type="button" class="btn sm ghost" data-act="impedit" data-i="${i}" aria-label="修改第 ${i + 1} 句">${ic('pen')}</button></div>`).join('') : '<div class="empty">沒有讀到劃線。可以把檔案內容貼上來看看，或把檔案給 Claude 調整讀取方式。</div>'}</section>
   <button type="button" class="btn primary" data-act="impsave" ${on ? '' : 'disabled'}>存進劃線庫（${on} 句）</button>`;
   return html;
 };
@@ -655,167 +805,118 @@ function doImpSave() {
   state.imp = null; toast(`已存 ${n} 句到《${book.title}》`); location.hash = 'book:' + book.id;
 }
 
-/* ---------- 小結 ---------- */
-function chartSvg(h, st, mon) {
-  const W = 320, H = 110, top = 14, bottom = 20, bw = 26; const gap = (W - bw * 7) / 6;
-  const isBin = ['handwriting', 'check'].includes(h.kind);
-  const tgt = h.kind === 'sleep' || h.kind === 'reading' || h.kind === 'number' ? +h.target || 0 : 0;
-  const max = Math.max(1, ...st.vals, tgt) * (isBin ? 1 : 1.1);
-  const tone = { amber: 'var(--amber)', sky: 'var(--sky)', rose: 'var(--rose)' }[(KIND[h.kind] || {}).tone] || 'var(--accent)';
-  const t = today(); let s = `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(h.name)}每天的數字">`;
-  s += `<line x1="0" x2="${W}" y1="${H - bottom}" y2="${H - bottom}" stroke="var(--line)"/>`;
-  if (tgt) { const y = top + (H - top - bottom) * (1 - tgt / max); s += `<line x1="0" x2="${W}" y1="${y}" y2="${y}" stroke="var(--ink-2)" stroke-dasharray="3 4" opacity=".6"/><text x="${W}" y="${y - 4}" text-anchor="end">目標 ${tgt}</text>`; }
-  st.vals.forEach((v, i) => { const x = i * (bw + gap); const hh = v > 0 ? Math.max(4, (H - top - bottom) * (v / max)) : 0; const y = H - bottom - hh;
-    const d = st.days[i]; if (hh) s += `<rect x="${x}" y="${y}" width="${bw}" height="${hh}" rx="5" fill="${tone}" opacity="${d > t ? .3 : 1}"/>`;
-    if (v > 0 && !isBin) s += `<text x="${x + bw / 2}" y="${y - 3}" text-anchor="middle">${Math.round(v * 10) / 10}</text>`;
-    s += `<text x="${x + bw / 2}" y="${H - 5}" text-anchor="middle" ${d === t ? 'font-weight="700"' : ''}>${'一二三四五六日'[i]}</text>`; });
-  return s + '</svg>';
-}
-V.summary = () => {
-  const t = today(); const mon = state.week || mondayOf(t); const end = addD(mon, 6); const hs = items();
-  const sts = hs.map(h => [h, weekStats(h, mon)]); const goals = sts.filter(([h]) => h.weekly_goal); const met = goals.filter(([, s]) => s.goalMet).length;
-  let html = `<header><h1>每週小結</h1></header>
-   <div class="dayhead"><button type="button" class="nav" data-act="week" data-n="-7" aria-label="上一週">${ic('chev', 'rot90')}</button>
-   <div class="grow" style="text-align:center"><b>${md(mon)} – ${md(end)}</b><div class="cap">${mon === mondayOf(t) ? '這週' : mon === addD(mondayOf(t), -7) ? '上週' : ''}</div></div>
-   ${mon < mondayOf(t) ? `<button type="button" class="nav" data-act="week" data-n="7" aria-label="下一週">${ic('chev', 'rot-90')}</button>` : '<span style="width:40px"></span>'}</div>`;
-  if (goals.length) html += `<section class="card soft"><div class="row"><span class="num">${met} / ${goals.length}</span><span class="cap">個有每週目標的習慣${mon === mondayOf(t) ? '目前' : ''}達標</span></div></section>`;
-  for (const [h, st] of sts) {
-    const k = KIND[h.kind] || KIND.check; let stats = '';
-    if (h.kind === 'exercise') stats = `<div class="stats"><div class="stat"><span class="lab">次數</span><b>${st.count}${h.weekly_goal ? `<small class="cap"> / ${h.weekly_goal}</small>` : ''}</b></div><div class="stat"><span class="lab">總分鐘</span><b>${Math.round(st.total)}</b></div><div class="stat"><span class="lab">類型</span><b style="font-size:14px">${Object.entries(st.types).map(([a, n]) => `${esc(a)}×${n}`).join(' ') || '—'}</b></div></div>`;
-    else if (h.kind === 'sleep') stats = `<div class="stats"><div class="stat"><span class="lab">平均</span><b>${st.avg ? Math.round(st.avg * 10) / 10 : '—'}</b></div><div class="stat"><span class="lab">記錄天數</span><b>${st.daysDone}</b></div><div class="stat"><span class="lab">達 ${h.target || '—'} 小時</span><b>${h.target ? st.vals.filter(v => v >= +h.target).length : '—'}</b></div></div>`;
-    else if (h.kind === 'reading') stats = `<div class="stats"><div class="stat"><span class="lab">天數</span><b>${st.daysDone}</b></div><div class="stat"><span class="lab">總分鐘</span><b>${Math.round(st.total)}</b></div><div class="stat"><span class="lab">每天平均</span><b>${st.daysDone ? Math.round(st.total / st.daysDone) : '—'}</b></div></div>`;
-    else if (h.kind === 'handwriting') stats = `<div class="stats"><div class="stat"><span class="lab">抄寫句數</span><b>${st.daysDone}${h.weekly_goal ? `<small class="cap"> / ${h.weekly_goal}</small>` : ''}</b></div><div class="stat"><span class="lab">附照片</span><b>${st.ls.filter(l => (l.detail || {}).photo).length}</b></div><div class="stat"><span class="lab">連續</span><b>${streak(h)} 天</b></div></div>`;
-    else if (h.kind === 'number') stats = `<div class="stats"><div class="stat"><span class="lab">天數</span><b>${st.daysDone}</b></div><div class="stat"><span class="lab">合計</span><b>${Math.round(st.total * 10) / 10}</b></div><div class="stat"><span class="lab">平均</span><b>${st.daysDone ? Math.round(st.total / st.daysDone * 10) / 10 : '—'}</b></div></div>`;
-    else stats = `<div class="stats"><div class="stat"><span class="lab">完成天數</span><b>${st.daysDone}${h.weekly_goal ? `<small class="cap"> / ${h.weekly_goal}</small>` : ''}</b></div><div class="stat"><span class="lab">連續</span><b>${streak(h)} 天</b></div><div class="stat"><span class="lab">完成率</span><b>${Math.round(st.daysDone / 7 * 100)}%</b></div></div>`;
-    html += `<section class="card"><div class="hc-head"><span class="ico ${k.tone}">${ic(k.icon)}</span><span class="t"><h3>${esc(h.name)}</h3><span class="cap">${esc(progressText(h, st).replace('本週', mon === mondayOf(t) ? '本週' : '這週'))}</span></span>${st.goalMet ? '<span class="done-badge">' + ic('check') + '達標</span>' : ''}</div>
-      ${stats}${chartSvg(h, st, mon)}</section>`;
-  }
-  const newHl = highlights().filter(x => (x.created_at || '').slice(0, 10) >= mon && (x.created_at || '').slice(0, 10) <= end).length;
-  if (newHl) html += `<div class="cap" style="text-align:center">這週新增 ${newHl} 句劃線</div>`;
-  if (!hs.length) html += '<div class="card empty">還沒有習慣</div>';
-  return html;
-};
-
 /* ---------- 設定 ---------- */
 V.settings = () => {
-  const s = SET(); const all = items(true); const act = all.filter(h => !h.archived), arc = all.filter(h => h.archived);
-  return `<header><h1>設定</h1></header>
-  <section class="card"><div class="row between"><h2>習慣</h2><button type="button" class="btn sm soft" data-act="newhabit">${ic('plus')}新增</button></div>
-   <div>${act.map((h, i) => `<div class="lr"><span class="ico ${(KIND[h.kind] || {}).tone || ''}" style="width:36px;height:36px">${ic((KIND[h.kind] || KIND.check).icon)}</span>
-     <button type="button" class="t" data-act="edithabit" data-id="${esc(h.id)}" style="text-align:left"><b>${esc(h.name)}</b><span class="cap">${esc((KIND[h.kind] || {}).label || '')}${h.weekly_goal ? ` · 每週 ${h.weekly_goal} ${h.kind === 'exercise' ? '次' : '天'}` : ''}${h.target ? ` · 目標 ${h.target} ${esc(h.unit || '')}` : ''}</span></button>
-     <button type="button" class="btn sm ghost" data-act="move" data-id="${esc(h.id)}" data-n="-1" ${i ? '' : 'disabled'} aria-label="往上">${ic('up')}</button>
-     <button type="button" class="btn sm ghost" data-act="move" data-id="${esc(h.id)}" data-n="1" ${i < act.length - 1 ? '' : 'disabled'} aria-label="往下">${ic('down')}</button></div>`).join('') || '<div class="empty">沒有進行中的習慣</div>'}</div>
-   ${arc.length ? `<details><summary class="cap" style="min-height:36px;cursor:pointer">已封存（${arc.length}）</summary>${arc.map(h => `<div class="lr"><span class="t"><b>${esc(h.name)}</b></span><button type="button" class="btn sm" data-act="unarchive" data-id="${esc(h.id)}">恢復</button></div>`).join('')}</details>` : ''}</section>
-  <section class="card"><h2>靜心閱讀</h2>
-   <div class="grid2"><label class="field"><span class="lab">每天幾點讀</span><input type="time" id="setTime" value="${esc(s.reading_time || '')}"></label>
+  const s = SET(), lk = readLS('ht-look', '') || 'auto';
+  return `<header class="top"><h1>設定</h1></header>
+  <section class="card"><h2>外觀</h2><div class="seg" role="group" aria-label="外觀">${[['auto', '跟著手機'], ['light', '淺色'], ['dark', '深色']].map(([k, l]) => `<button type="button" class="${lk === k ? 'on' : ''}" aria-pressed="${lk === k}" data-act="look" data-l="${k}">${l}</button>`).join('')}</div></section>
+  <section class="card"><h2>每天靜讀提醒</h2>
+   <div class="grid2"><label class="field"><span class="lab">幾點</span><input type="time" id="setTime" value="${esc(s.reading_time || '')}"></label>
    <label class="field"><span class="lab">讀幾分鐘</span><select id="setMins">${[10, 15, 20, 25, 30, 40, 45, 60].map(n => `<option value="${n}" ${n === +s.reading_minutes ? 'selected' : ''}>${n} 分鐘</option>`).join('')}</select></label></div>
-   <div class="cap">過了這個時間還沒讀，「今天」最上面會出現提醒。網頁本身沒辦法在背景推通知，想要手機準時跳提醒，可以把下面的行事曆提醒加進手機行事曆。</div>
-   <button type="button" class="btn" data-act="ics">${ic('cal')}加到行事曆（每天提醒）</button></section>
-  <section class="card"><h2>運動類型</h2>
-   <div class="chips">${(s.exercise_types || []).map((t, i) => `<span class="chip">${esc(t)}<button type="button" data-act="rmtype" data-i="${i}" aria-label="刪除 ${esc(t)}" style="display:grid;place-items:center;width:22px;height:22px;margin-right:-6px">${ic('x')}</button></span>`).join('')}</div>
-   <div class="row"><label class="field grow"><span class="lab">新增類型</span><input id="newType" placeholder="例如：游泳"></label><button type="button" class="btn" data-act="addtype" style="align-self:flex-end">加入</button></div></section>
-  <section class="card"><h2>帳號</h2><div class="cap">${esc(repo.user?.email || '')} · 和旅行手帳同一個帳號、同一組密碼</div>
-   <label class="field"><span class="lab">設定新密碼（兩個 App 會一起改）</span><input type="password" id="newPw" autocomplete="new-password" placeholder="至少 8 個字"></label>
-   <button type="button" class="btn" data-act="setpw">更新密碼</button>
-   <button type="button" class="btn danger" data-act="signout">登出</button></section>
-  <section class="card"><h2>資料</h2><div class="cap">習慣、紀錄、劃線都存在雲端，換手機登入就有。也可以下載一份備份檔留著。</div>
-   <button type="button" class="btn" data-act="export">${ic('download')}下載備份（JSON）</button></section>
-  <div class="foot">習慣手帳 v1 · 2026-12-18</div>`;
+   <p class="cap" style="margin:0">網頁沒辦法自己跳通知，加進手機行事曆就會準時提醒。</p>
+   <button type="button" class="btn" data-act="ics">${ic('cal')}加到行事曆</button></section>
+  <section class="card"><h2>帳號</h2><p class="cap" style="margin:0;overflow-wrap:anywhere">${esc(repo.user?.email || '')}，和旅行手帳同一組密碼</p>
+   <label class="field"><span class="lab">新密碼（幾個 App 會一起改）</span><input type="password" id="newPw" autocomplete="new-password" placeholder="至少 8 個字"></label>
+   <button type="button" class="btn" data-act="setpw">更新密碼</button><button type="button" class="btn danger" data-act="signout">登出</button></section>
+  <section class="card"><h2>資料</h2><p class="cap" style="margin:0">書、心得和劃線都存在雲端，換手機登入就有。備份檔裡沒有書封圖片。</p>
+   <button type="button" class="btn" data-act="export">${ic('download')}下載備份</button></section>`;
 };
 
 /* ================= 表單（從下方滑出） ================= */
-const $sheet = document.getElementById('sheet'); let sheetCtx = null;
+const $sheet = document.getElementById('sheet'), $wrap = document.getElementById('sheetWrap'); let sheetCtx = null, sheetFrom = null;
+const sheetOpen = () => $wrap.classList.contains('open');
 function openSheet(title, body, { submit = '儲存', onSubmit, onDelete, deleteLabel = '刪除' } = {}) {
-  sheetCtx = { onSubmit, onDelete };
-  $sheet.innerHTML = `<div class="grab"></div><div class="row between"><h2>${esc(title)}</h2><button type="button" class="btn sm ghost" data-act="close" aria-label="關閉">${ic('x')}</button></div>${body}
-   <button type="submit" class="btn primary">${esc(submit)}</button>${onDelete ? `<button type="button" class="btn danger" data-act="sheetdel">${ic('trash')}${esc(deleteLabel)}</button>` : ''}`;
-  document.getElementById('sheetWrap').classList.add('open');
-  hydratePhotos();
+  sheetCtx = { onSubmit, onDelete }; sheetFrom = document.activeElement;
+  $sheet.innerHTML = `<div class="grab"><div class="grip"></div><div class="row between"><h2 id="shT" style="font-size:21px">${esc(title)}</h2><button type="button" class="rb" data-act="close" aria-label="關閉">${ic('x')}</button></div></div>${body}
+   <button type="submit" class="btn primary">${esc(submit)}</button>${onDelete ? `<button type="button" class="btn danger" data-act="sheetdel">${esc(deleteLabel)}</button>` : ''}`;
+  $sheet.scrollTop = 0; $sheet.style.transform = ''; $wrap.classList.add('open'); document.documentElement.classList.add('lock'); hydratePhotos();
 }
-function closeSheet() { document.getElementById('sheetWrap').classList.remove('open'); sheetCtx = null; setTimeout(() => { if (!sheetCtx) $sheet.innerHTML = ''; }, 260); render(); }
-$sheet.addEventListener('submit', async e => { e.preventDefault(); if (!sheetCtx || !sheetCtx.onSubmit || sheetCtx.busy) return;
-  const fd = new FormData($sheet); const btn = $sheet.querySelector('[type=submit]'); sheetCtx.busy = true; if (btn) btn.disabled = true;
-  let ok; try { ok = await sheetCtx.onSubmit(fd); } catch (err) { ok = false; toast('沒存成功，再試一次'); }
-  if (sheetCtx) sheetCtx.busy = false; if (btn) btn.disabled = false;
-  if (ok !== false) closeSheet(); });
-const field = (name, label, input) => `<label class="field"><span class="lab">${label}</span>${input}</label>`;
+function closeSheet() { $wrap.classList.remove('open'); $sheet.style.transform = ''; document.documentElement.classList.remove('lock'); sheetCtx = null; setTimeout(() => { if (!sheetCtx) $sheet.innerHTML = ''; }, 300); render(); try { sheetFrom && sheetFrom.isConnected && sheetFrom.focus({ preventScroll: true }); } catch (e) {} }
+$sheet.addEventListener('submit', async e => { e.preventDefault(); if (!sheetCtx || !sheetCtx.onSubmit || sheetCtx.busy) return; const ctx = sheetCtx;
+  const fd = new FormData($sheet), btn = $sheet.querySelector('[type=submit]'); ctx.busy = true; if (btn) btn.disabled = true;
+  let ok; try { ok = await ctx.onSubmit(fd); } catch (err) { ok = false; toast('沒存成功，再試一次'); }
+  ctx.busy = false; if (btn) btn.disabled = false; if (ok !== false && sheetCtx === ctx) closeSheet(); });
+{ let y0 = null, dy = 0; // 拉著上緣往下就關掉
+  $sheet.addEventListener('pointerdown', e => { if (!e.target.closest('.grab') || e.target.closest('button')) return; y0 = e.clientY; dy = 0; $sheet.style.transition = 'none'; try { $sheet.setPointerCapture(e.pointerId); } catch (x) {} });
+  $sheet.addEventListener('pointermove', e => { if (y0 === null) return; dy = Math.max(0, e.clientY - y0); $sheet.style.transform = `translateY(${dy}px)`; });
+  const end = () => { if (y0 === null) return; y0 = null; $sheet.style.transition = ''; if (dy > 110) closeSheet(); else $sheet.style.transform = ''; };
+  $sheet.addEventListener('pointerup', end); $sheet.addEventListener('pointercancel', end); }
+const field = (label, input) => `<label class="field"><span class="lab">${label}</span>${input}</label>`;
 const inp = (name, val, attrs = '') => `<input name="${name}" value="${esc(val ?? '')}" ${attrs}>`;
-const radioChips = (name, opts, cur) => `<div class="chips" role="radiogroup">${opts.map(o => `<label class="chip"><input type="radio" name="${name}" value="${esc(o)}" ${o === cur ? 'checked' : ''}>${esc(o)}</label>`).join('')}</div>`;
+const area = (name, val, attrs = '') => `<textarea name="${name}" ${attrs}>${esc(val || '')}</textarea>`;
+
+/* 加一本、編輯一本 */
+const finInput = (lv, v) => lv === 'year' ? inp('finished_on', v ? v.slice(0, 4) : '', `type="number" inputmode="numeric" min="1950" max="${nowY()}" placeholder="例如：${nowY()}" aria-label="讀完的年份"`)
+  : lv === 'month' ? `<div class="grid2"><select name="fy" aria-label="年">${Array.from({ length: 30 }, (_, i) => nowY() - i).map(y => `<option value="${y}" ${v && +v.slice(0, 4) === y ? 'selected' : ''}>${y} 年</option>`).join('')}</select><select name="fm" aria-label="月">${Array.from({ length: 12 }, (_, i) => `<option value="${pad2(i + 1)}" ${(v ? v.slice(5, 7) : pad2(new Date().getMonth() + 1)) === pad2(i + 1) ? 'selected' : ''}>${i + 1} 月</option>`).join('')}</select></div>`
+  : inp('finished_on', v || '', `type="date" max="${today()}" aria-label="讀完日期"`);
+function bookSheet(b, focus) {
+  const isNew = !b; b = b || {}; const lv = b.finished_level || 'day'; let picked = null, wipe = false; const gs = genres(), own = b.genre && !gs.includes(b.genre);
+  openSheet(isNew ? '加一本書' : '編輯這本書', `
+    ${field('書名', inp('title', b.title, 'required autocomplete="off" placeholder="例如：小王子"'))}
+    ${field('作者', inp('author', b.author, 'autocomplete="off"'))}
+    <div class="field"><span class="lab">類型</span><div class="chips">${gs.map(g => `<label class="chip"><input type="radio" name="genre" value="${esc(g)}" ${g === b.genre ? 'checked' : ''}>${esc(g)}</label>`).join('')}<label class="chip"><input type="radio" name="genre" value="__new" ${own ? 'checked' : ''}>自己寫</label></div><input name="genre_new" id="genreNew" placeholder="類型名稱" aria-label="自己寫類型" value="${own ? esc(b.genre) : ''}" ${own ? '' : 'hidden'}></div>
+    ${field('開始讀', inp('started_on', b.started_on, `type="date"`))}
+    <div class="field"><div class="row between"><span class="lab" style="padding-left:4px">讀完（還在讀就空著）</span></div><div class="seg" role="group" aria-label="記得多清楚">${[['day', '哪一天'], ['month', '只記得月份'], ['year', '只記得年份']].map(([k, l]) => `<button type="button" class="${k === lv ? 'on' : ''}" data-act="finlv" data-l="${k}">${l}</button>`).join('')}</div><input type="hidden" name="finished_level" value="${lv}"><div id="finBox">${finInput(lv, b.finished_on)}</div></div>
+    ${field('心得', area('note', b.note, 'class="big" id="noteBox" placeholder="想到什麼就寫什麼"'))}
+    <h3 style="margin-top:6px">哪一版</h3><p class="cap" style="margin:-10px 0 -4px">找書封用，填得出來的就好。</p>
+    <div class="grid2">${field('出版社', inp('publisher', b.publisher, 'autocomplete="off"'))}${field('ISBN', inp('isbn', b.isbn, 'inputmode="numeric" autocomplete="off"'))}</div>
+    ${field('版本', inp('edition', b.edition, 'autocomplete="off" placeholder="例如：電子書、紀念版、譯者"'))}
+    <div class="cvrow"><span id="cvPrev">${bk({ id: 'new', title: '書封', ...b })}</span><div class="stack" style="gap:4px;align-items:flex-start"><label class="btn sm">從相簿選書封<input type="file" id="cvFile" accept="image/*" aria-label="從相簿選書封"></label>${!isNew && covers.src(b) ? '<button type="button" class="btn sm ghost" data-act="wipecover">拿掉書封</button>' : ''}</div></div>`,
+  { submit: isNew ? '放上書架' : '儲存', onSubmit: async fd => {
+      const v = k => String(fd.get(k) || '').trim() || null, title = v('title'); if (!title) { toast('請填書名'); $sheet.querySelector('[name=title]').focus(); return false; }
+      const L = fd.get('finished_level'); let fin = null, fl = null;
+      if (L === 'month') { fin = `${fd.get('fy')}-${fd.get('fm')}-01`; fl = 'month'; }
+      else if (L === 'year') { const y = v('finished_on'); if (y) { if (!/^(19|20)\d\d$/.test(y) || +y > nowY()) { toast('年份要是四個數字，不能是未來'); return false; } fin = `${y}-01-01`; fl = 'year'; } }
+      else fin = v('finished_on');
+      const st = v('started_on'); if (st && fin && !fl && fin < st) { toast('讀完的日期比開始早，看一下'); return false; }
+      let g = v('genre'); if (g === '__new') g = v('genre_new'); const isbn = v('isbn') ? v('isbn').replace(/[^0-9Xx]/g, '') || null : null;
+      const row = repo.put('habit_books', { ...(isNew ? {} : { id: b.id }), title, author: v('author'), genre: g, started_on: st, finished_on: fin, finished_level: fl, note: v('note'), publisher: v('publisher'), edition: v('edition'), isbn });
+      if (picked || wipe) { const ready = await repo.settle(row.id); let ok = false; if (ready) { toast('書封處理中'); try { ok = picked ? await covers.upload(row.id, picked) : await covers.remove(row); } catch (e) {} } if (!ok) toast('書存好了，書封這次沒換成，連上網再試一次'); else toast(isNew ? '放上書架了' : '改好了'); }
+      else toast(isNew ? '放上書架了' : '改好了');
+      if (isNew) { state.genre = ''; state.find = ''; location.hash = 'book:' + row.id; } },
+    onDelete: isNew ? null : () => { const n = highlights().filter(h => h.book_id === b.id).length; if (!confirm(`把《${b.title}》從書架拿掉？${n ? `裡面 ${n} 句劃線` : '心得'}也會一起刪除，刪了就回不來。`)) return false;
+      highlights().filter(h => h.book_id === b.id).forEach(h => repo.remove('habit_highlights', h.id)); repo.remove('habit_books', b.id); covers.drop(b.id); toast('拿掉了'); location.hash = 'shelf'; }, deleteLabel: '從書架拿掉' });
+  $sheet.onchange = e => { const t = e.target;
+    if (t.name === 'genre') { const n = document.getElementById('genreNew'); n.hidden = t.value !== '__new'; if (!n.hidden) n.focus(); }
+    if (t.id === 'cvFile' && t.files[0]) { picked = t.files[0]; wipe = false; const u = URL.createObjectURL(picked); document.getElementById('cvPrev').innerHTML = `<span class="bk"><img src="${u}" alt="選好的書封"></span>`; } };
+  sheetCtx.wipe = () => { wipe = true; picked = null; document.getElementById('cvPrev').innerHTML = bk({ ...b, id: 'none', cover_url: null }); };
+  if (focus === 'note') setTimeout(() => { const n = document.getElementById('noteBox'); n.scrollIntoView({ block: 'center' }); }, 60);
+}
+// 只寫心得：不用捲過整張表單
+function noteSheet(b) { openSheet('心得', `<p class="cap" style="margin:-6px 0 0">《${esc(b.title)}》</p>${`<label class="field">${area('note', b.note, 'class="big" style="min-height:220px" aria-label="心得" placeholder="想到什麼就寫什麼"')}</label>`}`, { onSubmit: fd => { repo.put('habit_books', { id: b.id, note: String(fd.get('note') || '').trim() || null }); toast('存好了'); } }); $sheet.onchange = null; }
+function finishSheet(b) { openSheet('讀完了', `<p class="cap" style="margin:-6px 0 0">《${esc(b.title)}》</p>${field('讀完日期', inp('finished_on', today(), `type="date" max="${today()}" required`))}${field('心得（可以之後再寫）', area('note', b.note, 'class="big" placeholder="想到什麼就寫什麼"'))}`,
+  { submit: '放上書架', onSubmit: fd => { const f = fd.get('finished_on'); if (!f) { toast('請填讀完日期'); return false; } if (b.started_on && f < b.started_on) { toast('讀完的日期比開始早，看一下'); return false; } repo.put('habit_books', { id: b.id, finished_on: f, finished_level: null, note: String(fd.get('note') || '').trim() || null }); toast(`《${b.title}》讀完了`); } }); $sheet.onchange = null; }
 
 function logSheet(h, l, extra = {}) {
-  const date = l ? l.date : (state.tab === 'today' ? (state.day || today()) : today());
-  const d = (l && l.detail) || {}; const isNew = !l; const id = l ? l.id : uid();
-  const del = l ? () => { removeLog(l); toast('已刪除'); } : null;
-  const dateF = field('date', h.kind === 'sleep' ? '日期（起床那天）' : '日期', inp('date', date, `type="date" max="${today()}" required`));
-  if (h.kind === 'exercise') {
-    const types = SET().exercise_types || DEFAULT_SET.exercise_types; const cur = d.type || types[0];
-    return openSheet(isNew ? '記一次運動' : '修改運動紀錄', `${dateF}<div class="field"><span class="lab">類型</span>${radioChips('type', types.includes(cur) ? types : [...types, cur], cur)}</div>
-      ${field('value', '分鐘', inp('value', l ? l.value : 30, 'type="number" inputmode="numeric" min="1" max="600" required'))}
-      <div class="chips">${[20, 30, 45, 60, 90].map(n => `<button type="button" class="chip" data-act="fillv" data-n="${n}">${n} 分</button>`).join('')}</div>
-      ${field('note', '備註', `<textarea name="note" placeholder="例如：Pulse 的哪一堂課、感覺如何">${esc(l?.note || '')}</textarea>`)}`,
-    { onSubmit: fd => { const v = +fd.get('value'); if (!(v > 0)) { toast('請填分鐘'); return false; }
-        repo.put('habit_logs', { id, habit_id: h.id, date: fd.get('date') || date, value: v, detail: { type: fd.get('type') || '其他' }, note: fd.get('note') }); toast('記好了'); }, onDelete: del });
-  }
-  if (h.kind === 'sleep') {
-    const bed = d.bed || '23:30', wake = d.wake || '07:00';
-    return openSheet(isNew ? '記錄睡眠' : '修改睡眠紀錄', `${dateF}<div class="grid2">${field('bed', '幾點睡', inp('bed', bed, 'type="time" required data-sleep'))}${field('wake', '幾點起', inp('wake', wake, 'type="time" required data-sleep'))}</div>
-      <div class="note" id="sleepH">共 ${fmtH(hoursBetween(bed, wake))}</div>${field('note', '備註', `<textarea name="note" placeholder="例如：半夜醒來、做夢">${esc(l?.note || '')}</textarea>`)}`,
-    { onSubmit: fd => { const b = fd.get('bed'), w = fd.get('wake'); if (!b || !w) { toast('請填時間'); return false; }
-        repo.put('habit_logs', { id, habit_id: h.id, date: fd.get('date') || date, value: hoursBetween(b, w), detail: { bed: b, wake: w }, note: fd.get('note') }); toast('記好了'); }, onDelete: del });
-  }
-  if (h.kind === 'reading') return openSheet(isNew ? '補記閱讀' : '修改閱讀紀錄', `${dateF}${field('value', '分鐘', inp('value', l ? l.value : (+h.target || 20), 'type="number" inputmode="numeric" min="1" max="600" required'))}
-      ${field('note', '備註', `<textarea name="note" placeholder="讀了哪本、哪幾章">${esc(l?.note || '')}</textarea>`)}`,
-    { onSubmit: fd => { const v = +fd.get('value'); if (!(v > 0)) { toast('請填分鐘'); return false; }
-        repo.put('habit_logs', { id, habit_id: h.id, date: fd.get('date') || date, value: v, detail: d, note: fd.get('note') }); toast('記好了'); }, onDelete: del });
-  if (h.kind === 'handwriting') {
-    const hl = d.highlight_id ? repo.get('habit_highlights', d.highlight_id) : extra.hl ? repo.get('habit_highlights', extra.hl) : null;
-    return openSheet(isNew ? '抄寫完成' : '修改抄寫', `${dateF}${hl ? `<blockquote class="quote sm">${esc(hl.text)}</blockquote>` : '<div class="cap">這次沒有對應的劃線，就當作今天有拿筆寫字。</div>'}
-      ${d.photo ? `<img class="photo" data-photo="${esc(d.photo)}" alt="抄寫的照片"><label class="check-row"><input type="checkbox" name="rmphoto">刪掉這張照片</label>` : ''}
-      ${field('photo', d.photo ? '換一張照片（可不填）' : '拍一張抄寫的照片（可不填）', '<input type="file" name="photo" accept="image/*">')}
-      ${field('note', '心得', `<textarea name="note" placeholder="抄完想到什麼">${esc(l?.note || '')}</textarea>`)}`,
-    { submit: isNew ? '打卡' : '儲存', onSubmit: async fd => {
-        const dt = fd.get('date') || date; const file = fd.get('photo'); const det = { ...d, highlight_id: hl ? hl.id : null };
-        if (file && file.size) { toast('照片上傳中…'); const p = await uploadPhoto(file, dt, id); if (p) { if (d.photo && d.photo !== p) repo.removeFile(d.photo); det.photo = p; } }
-        else if (fd.get('rmphoto') && d.photo) { repo.removeFile(d.photo); delete det.photo; }
-        if (!det.highlight_id) delete det.highlight_id;
-        repo.put('habit_logs', { id, habit_id: h.id, date: dt, value: 1, detail: det, note: fd.get('note') });
-        if (isNew && hl) repo.put('habit_highlights', { id: hl.id, copied_count: (hl.copied_count || 0) + 1, last_copied_on: dt });
-        toast(isNew ? '抄寫打卡完成' : '已更新'); }, onDelete: del });
-  }
-  // 數字 / 打卡
-  return openSheet(isNew ? `記錄${h.name}` : `修改${h.name}`, `${dateF}${h.kind === 'number' ? field('value', `數值${h.unit ? `（${esc(h.unit)}）` : ''}`, inp('value', l ? l.value : '', 'type="number" inputmode="decimal" step="any" required')) : ''}
-    ${field('note', '備註', `<textarea name="note">${esc(l?.note || '')}</textarea>`)}`,
-  { onSubmit: fd => { const v = h.kind === 'number' ? +fd.get('value') : 1; if (h.kind === 'number' && fd.get('value') === '') { toast('請填數值'); return false; }
-      repo.put('habit_logs', { id, habit_id: h.id, date: fd.get('date') || date, value: v, detail: d, note: fd.get('note') }); toast('記好了'); }, onDelete: del });
+  const date = l ? l.date : today(), d = (l && l.detail) || {}, isNew = !l, id = l ? l.id : uid(); $sheet.onchange = null;
+  const onDelete = l ? () => { removeLog(l); toast('已刪除'); } : null, dateF = field('日期', inp('date', date, `type="date" max="${today()}" required`));
+  if (h.kind === 'reading') return openSheet(isNew ? '補記閱讀' : '修改閱讀紀錄', `${dateF}${field('分鐘', inp('value', l ? l.value : (+h.target || 20), 'type="number" inputmode="numeric" min="1" max="600" required'))}${field('備註', area('note', l?.note, 'placeholder="讀了哪本、哪幾章"'))}`,
+    { onSubmit: fd => { const v = +fd.get('value'); if (!(v > 0)) { toast('請填分鐘'); return false; } repo.put('habit_logs', { id, habit_id: h.id, date: fd.get('date') || date, value: v, detail: d, note: fd.get('note') }); toast('記好了'); }, onDelete });
+  const hl = d.highlight_id ? repo.get('habit_highlights', d.highlight_id) : extra.hl ? repo.get('habit_highlights', extra.hl) : null;
+  openSheet(isNew ? '抄好了' : '修改抄寫', `${dateF}${hl ? `<blockquote class="quote sm">${esc(hl.text)}</blockquote>` : ''}
+    ${d.photo ? `<img class="photo" data-photo="${esc(d.photo)}" alt="抄寫的照片"><label class="check-row"><input type="checkbox" name="rmphoto">刪掉這張照片</label>` : ''}
+    ${field(d.photo ? '換一張照片（可不填）' : '拍一張抄寫的照片（可不填）', '<input type="file" name="photo" accept="image/*">')}${field('心得', area('note', l?.note, 'placeholder="抄完想到什麼"'))}`,
+  { onSubmit: async fd => {
+      const dt = fd.get('date') || date, file = fd.get('photo'), det = { ...d, highlight_id: hl ? hl.id : null };
+      if (file && file.size) { toast('照片上傳中'); const p = await uploadPhoto(file, dt, id); if (p) { if (d.photo && d.photo !== p) repo.removeFile(d.photo); det.photo = p; } }
+      else if (fd.get('rmphoto') && d.photo) { repo.removeFile(d.photo); delete det.photo; }
+      if (!det.highlight_id) delete det.highlight_id;
+      repo.put('habit_logs', { id, habit_id: h.id, date: dt, value: 1, detail: det, note: fd.get('note') });
+      if (isNew && hl) repo.put('habit_highlights', { id: hl.id, copied_count: (hl.copied_count || 0) + 1, last_copied_on: dt });
+      toast('記好了'); }, onDelete });
 }
+
 function removeLog(l) {
   const d = l.detail || {}; const h = repo.get('habit_items', l.habit_id);
   if (h && h.kind === 'handwriting' && d.highlight_id) { const hl = repo.get('habit_highlights', d.highlight_id); if (hl) { const prev = logs(h.id).filter(x => x.id !== l.id && (x.detail || {}).highlight_id === hl.id).map(x => x.date).sort().pop(); repo.put('habit_highlights', { id: hl.id, copied_count: Math.max(0, (hl.copied_count || 0) - 1), last_copied_on: prev || null }); } }
   if (d.photo) repo.removeFile(d.photo);
   repo.remove('habit_logs', l.id);
 }
-function habitSheet(h) {
-  const isNew = !h; const kind = h ? h.kind : 'check'; const fixed = h && !['check', 'number'].includes(h.kind);
-  openSheet(isNew ? '新增習慣' : '編輯習慣', `${field('name', '名稱', inp('name', h?.name || '', 'required placeholder="例如：喝水、伸展、記帳"'))}
-    ${fixed ? `<div class="cap">種類：${esc(KIND[kind].label)}</div>` : `<div class="field"><span class="lab">怎麼記</span><div class="chips"><label class="chip"><input type="radio" name="kind" value="check" ${kind === 'check' ? 'checked' : ''}>打卡</label><label class="chip"><input type="radio" name="kind" value="number" ${kind === 'number' ? 'checked' : ''}>填數字</label></div></div>`}
-    <div class="grid2">${!fixed || ['sleep', 'reading'].includes(kind) ? field('target', kind === 'sleep' ? '每晚目標（小時）' : kind === 'reading' ? '每次目標（分鐘）' : '每次目標（可不填）', inp('target', h?.target ?? '', 'type="number" inputmode="decimal" step="any" min="0"')) : ''}
-    ${field('weekly_goal', kind === 'exercise' ? '每週幾次' : '每週幾天（可不填）', inp('weekly_goal', h?.weekly_goal ?? '', 'type="number" inputmode="numeric" min="0" max="21"'))}</div>
-    ${!fixed ? field('unit', '單位（填數字用）', inp('unit', h?.unit || '', 'placeholder="例如：杯、公斤、步"')) : ''}`,
-  { onSubmit: fd => { const name = (fd.get('name') || '').trim(); if (!name) { toast('請填名稱'); return false; }
-      const num = k => { const v = fd.get(k); return v === null || v === '' ? null : +v; };
-      // null 代表清掉；運動、抄寫沒有「每次目標」欄位，維持原本的值
-      const row = { name, weekly_goal: num('weekly_goal') };
-      if (fd.has('target')) row.target = num('target');
-      if (!fixed) { row.kind = fd.get('kind') || 'check'; row.unit = (fd.get('unit') || '').trim() || null; }
-      if (isNew) { row.sort_order = items(true).length; row.archived = false; repo.put('habit_items', row); toast('已新增'); }
-      else { repo.put('habit_items', { id: h.id, ...row }); toast('已更新'); } },
-    onDelete: h ? () => { repo.put('habit_items', { id: h.id, archived: true }); toast('已封存，紀錄都還在'); } : null, deleteLabel: '封存這個習慣' });
-}
-function hlSheet(hl, bookId) {
+function hlSheet(hl, bookId) { $sheet.onchange = null;
   const isNew = !hl;
-  openSheet(isNew ? '加一句劃線' : '編輯劃線', `${field('text', '劃線', `<textarea name="text" class="big" required>${esc(hl?.text || '')}</textarea>`)}
-    ${field('note', '筆記', `<textarea name="note">${esc(hl?.note || '')}</textarea>`)}
-    <div class="grid2">${field('chapter', '章節', inp('chapter', hl?.chapter || ''))}${field('tags', '標籤（用逗號分開）', inp('tags', (hl?.tags || []).join('、'), 'placeholder="例如：習慣、工作"'))}</div>
+  openSheet(isNew ? '加一句劃線' : '編輯劃線', `${field('劃線', `<textarea name="text" class="big" required>${esc(hl?.text || '')}</textarea>`)}
+    ${field('筆記', `<textarea name="note">${esc(hl?.note || '')}</textarea>`)}
+    <div class="grid2">${field('章節', inp('chapter', hl?.chapter || ''))}${field('標籤（用逗號分開）', inp('tags', (hl?.tags || []).join('、'), 'placeholder="例如：習慣、工作"'))}</div>
     <label class="check-row"><input type="checkbox" name="starred" ${hl?.starred ? 'checked' : ''}>加星號（優先拿來抄寫）</label>`,
   { onSubmit: fd => { const text = (fd.get('text') || '').trim(); if (!text) { toast('劃線不能空白'); return false; }
       const tags = String(fd.get('tags') || '').split(/[,，、;；#\s]+/).map(s => s.trim()).filter(Boolean);
@@ -825,17 +926,9 @@ function hlSheet(hl, bookId) {
       toast('已儲存'); },
     onDelete: hl ? () => { if (!confirm('確定刪除這句劃線？')) return false; repo.remove('habit_highlights', hl.id); toast('已刪除'); } : null });
 }
-function bookSheet(b) {
-  const n = highlights().filter(h => h.book_id === b.id).length;
-  openSheet('編輯書籍', `${field('title', '書名', inp('title', b.title, 'required'))}<div class="grid2">${field('author', '作者', inp('author', b.author || ''))}${field('finished_on', '讀完日期', inp('finished_on', b.finished_on || '', 'type="date"'))}</div>
-    ${field('note', '這本書的心得', `<textarea name="note">${esc(b.note || '')}</textarea>`)}`,
-  { onSubmit: fd => { const title = (fd.get('title') || '').trim(); if (!title) { toast('請填書名'); return false; }
-      repo.put('habit_books', { id: b.id, title, author: (fd.get('author') || '').trim() || null, finished_on: fd.get('finished_on') || null, note: (fd.get('note') || '').trim() || null }); toast('已儲存'); },
-    onDelete: () => { if (!confirm(`刪除《${b.title}》和裡面 ${n} 句劃線？`)) return false; highlights().filter(h => h.book_id === b.id).forEach(h => repo.remove('habit_highlights', h.id)); repo.remove('habit_books', b.id); toast('已刪除'); location.hash = 'read'; }, deleteLabel: '刪除這本書' });
-}
 function impEditSheet(i) {
   const x = state.imp.items[i];
-  openSheet(`修改第 ${i + 1} 句`, `${field('text', '劃線', `<textarea name="text" class="big">${esc(x.text)}</textarea>`)}${field('note', '筆記', `<textarea name="note">${esc(x.note)}</textarea>`)}${field('chapter', '章節', inp('chapter', x.chapter))}`,
+  openSheet(`修改第 ${i + 1} 句`, `${field('劃線', `<textarea name="text" class="big">${esc(x.text)}</textarea>`)}${field('筆記', `<textarea name="note">${esc(x.note)}</textarea>`)}${field('章節', inp('chapter', x.chapter))}`,
   { submit: '好', onSubmit: fd => { const t = (fd.get('text') || '').trim(); if (!t) { x.on = false; } x.text = t; x.note = (fd.get('note') || '').trim(); x.chapter = (fd.get('chapter') || '').trim(); } });
 }
 
@@ -846,24 +939,23 @@ function makeIcs() {
   const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
   const url = location.origin + location.pathname;
   return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//habit-notebook//zh-TW', 'CALSCALE:GREGORIAN', 'BEGIN:VEVENT', `UID:reading-${repo.user ? repo.user.id : 'me'}@habit-notebook`, `DTSTAMP:${stamp}`,
-    `DTSTART:${d}T${pad2(hh)}${pad2(mm)}00`, `DURATION:PT${mins}M`, 'RRULE:FREQ=DAILY', `SUMMARY:靜心閱讀 ${mins} 分鐘`, `DESCRIPTION:手機放旁邊，打開習慣手帳按開始：${url}`, `URL:${url}`,
+    `DTSTART:${d}T${pad2(hh)}${pad2(mm)}00`, `DURATION:PT${mins}M`, 'RRULE:FREQ=DAILY', `SUMMARY:靜心閱讀 ${mins} 分鐘`, `DESCRIPTION:手機放旁邊，打開閱讀書架按開始：${url}`, `URL:${url}`,
     'BEGIN:VALARM', 'ACTION:DISPLAY', 'TRIGGER:PT0M', `DESCRIPTION:靜心閱讀 ${mins} 分鐘`, 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n') + '\r\n';
 }
-function exportJson() { const o = { exported_at: new Date().toISOString() }; for (const t of TABLES) o[t] = repo.all(t); downloadFile(`habit-backup-${today()}.json`, JSON.stringify(o, null, 2), 'application/json'); }
+function exportJson() { const o = { exported_at: new Date().toISOString() }; for (const t of TABLES) o[t] = repo.all(t); downloadFile(`reading-backup-${today()}.json`, JSON.stringify(o, null, 2), 'application/json'); }
 
 /* ================= 登入 ================= */
 const login = { email: readLS('ht-login-email', ''), link: false, sent: false, busy: false, msg: '' };
-const loginView = () => `<header style="margin-top:24px"><span class="ico" style="width:56px;height:56px;border-radius:16px;margin-bottom:12px">${ic('leaf')}</span><h1>習慣手帳</h1><div class="cap">運動、睡眠、靜心閱讀和抄寫，每天記一點</div></header>
+const loginView = () => `${sceneSvg()}<div class="case" style="padding:9px 9px 0;border-radius:20px 20px 0 0;height:24px;margin-bottom:-6px"></div><header><h1>閱讀書架</h1><div class="cap">用旅行手帳的帳號登入，同一組 Email 和密碼。</div></header>
   <section class="card">
    <div class="field"><label class="lab" for="loginEmail">Email</label><input id="loginEmail" type="email" inputmode="email" autocomplete="username" autocapitalize="off" value="${esc(login.email)}" placeholder="you@example.com"></div>
    ${!login.link ? `<div class="field"><label class="lab" for="loginPw">密碼</label><input id="loginPw" type="password" autocomplete="current-password"></div>
    <button type="button" class="btn primary" data-act="pwlogin"${login.busy ? ' disabled' : ''}>登入</button>
-   <div class="cap">和旅行手帳同一個帳號、同一組密碼。</div>
-   <button type="button" class="cap" data-act="linkmode" style="min-height:44px">忘記密碼？改用登入信</button>`
+   <button type="button" class="btn ghost sm" data-act="linkmode">忘記密碼？改用登入信</button>`
    : `<button type="button" class="btn primary" data-act="sendlink"${login.busy ? ' disabled' : ''}>${login.sent ? '再寄一次' : '寄登入信給我'}</button>
    ${login.sent ? '<div class="cap">信寄出了，用這台裝置的瀏覽器點信裡的連結就會登入。登入後可以在「設定」重設密碼。</div>' : ''}
-   <button type="button" class="cap" data-act="linkmode" style="min-height:44px">改用密碼登入</button>`}
-   ${login.msg ? `<div class="cap" role="alert" style="color:var(--rose)">${esc(login.msg)}</div>` : ''}
+   <button type="button" class="btn ghost sm" data-act="linkmode">改用密碼登入</button>`}
+   ${login.msg ? `<div class="cap" role="alert" style="color:var(--acc)">${esc(login.msg)}</div>` : ''}
   </section>`;
 async function authAct(act) {
   const em = (document.getElementById('loginEmail')?.value || '').trim();
@@ -879,93 +971,107 @@ async function authAct(act) {
 
 /* ================= 點擊 ================= */
 document.addEventListener('click', async e => {
-  const b = e.target.closest('[data-act]'); if (!b) return; const act = b.dataset.act; const D = b.dataset;
+  const b = e.target.closest('[data-act]'); if (!b) return; const act = b.dataset.act, D = b.dataset;
   if (['pwlogin', 'sendlink', 'linkmode'].includes(act)) return authAct(act);
-  if (act === 'close') { if (e.target.closest('#sheet') || e.target.classList.contains('scrim')) return closeSheet(); }
+  if (act === 'close') return closeSheet();
   if (act === 'sheetdel') { if (!sheetCtx || !sheetCtx.onDelete) return; const r = await sheetCtx.onDelete(); if (r !== false) closeSheet(); return; }
-  if (act === 'fillv') { const i = $sheet.querySelector('[name=value]'); if (i) i.value = D.n; return; }
-  if (act === 'day') { const n = +D.n; state.day = n === 0 ? null : addD(state.day || today(), n); if (state.day && state.day >= today()) state.day = null; return render(); }
+  if (act === 'openbook') { state.top = scrollY; state.from = state.tab; location.hash = 'book:' + D.id; return; }
+  if (act === 'addbook') return bookSheet(null);
+  if (act === 'editbook') { const x = repo.get('habit_books', D.id); if (x) bookSheet(x); return; }
+  if (act === 'notebook') { const x = repo.get('habit_books', D.id); if (x) noteSheet(x); return; }
+  if (act === 'finish') { const x = repo.get('habit_books', D.id); if (x) finishSheet(x); return; }
+  if (act === 'finlv') { b.parentNode.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); $sheet.querySelector('[name=finished_level]').value = D.l; document.getElementById('finBox').innerHTML = finInput(D.l, ''); return; }
+  if (act === 'wipecover') { sheetCtx && sheetCtx.wipe && sheetCtx.wipe(); b.remove(); return; }
+  if (act === 'mode') { LOCAL.shelf = D.m; saveLocal(); return render(); }
+  if (act === 'genre') { const sc = document.querySelector('.chips.scroll')?.scrollLeft || 0; state.genre = D.g; render(); const c = document.querySelector('.chips.scroll'); if (c) c.scrollLeft = sc; return; }
+  if (act === 'find') { state.finding = !(state.finding || state.find); state.find = ''; render(); document.getElementById('find')?.focus(); return; }
+  if (act === 'yr') { state.year = (state.year || nowY()) + +D.n; state.month = null; return render(); }
+  if (act === 'goyear') { state.year = +D.y; state.month = null; render(); return scrollTo({ top: 0, behavior: 'smooth' }); }
+  if (act === 'month') { state.month = state.month === +D.m ? null : +D.m; return render(); }
+  if (act === 'look') { const v = D.l === 'auto' ? '' : D.l; writeLS('ht-look', v); setLook(v); return render(); }
   if (act === 'log') { const h = repo.get('habit_items', D.hid); if (h) logSheet(h, null, { hl: D.hl }); return; }
   if (act === 'editlog') { const l = repo.get('habit_logs', D.id); const h = l && repo.get('habit_items', l.habit_id); if (h) logSheet(h, l); return; }
-  if (act === 'toggle') { const h = repo.get('habit_items', D.hid); const day = state.day || today(); const dl = logs(h.id, day, day);
-    if (dl.length) dl.forEach(l => repo.remove('habit_logs', l.id)); else repo.put('habit_logs', { habit_id: h.id, date: day, value: 1, detail: {} }); return render(); }
-  if (act === 'nextpick') return nextPick(D.day || today());
+  if (act === 'nextpick') return nextPick(today());
   if (act === 'pickthis') { savePick(today(), D.id); toast('今天就抄這句'); return render(); }
-  if (act === 'starttimer') { const m = +SET().reading_minutes || 20; if (timer() && !timer().logged) { location.hash = 'read'; return; } return startTimer(m); }
+  if (act === 'starttimer') { if (timer() && !timer().logged) return render(); return startTimer(+SET().reading_minutes || 20); }
   if (act === 'stoptimer') return finishTimer(true);
-  if (act === 'canceltimer') { if (!confirm('放棄這次計時？不會記錄。')) return; LOCAL.timer = null; saveLocal(); releaseWakeLock(); return render(); }
+  if (act === 'canceltimer') { if (!confirm('這次不記？')) return; LOCAL.timer = null; saveLocal(); releaseWakeLock(); return render(); }
   if (act === 'setmins') { saveSet({ reading_minutes: +D.n }); return render(); }
-  if (act === 'seenweek') { saveSet({ seen_week: mondayOf(today()) }); return render(); }
-  if (act === 'gosummary') { e.preventDefault(); state.week = D.week; saveSet({ seen_week: mondayOf(today()) }); location.hash = 'summary'; return; }
-  if (act === 'week') { const cur = state.week || mondayOf(today()); const n = addD(cur, +D.n); state.week = n >= mondayOf(today()) ? null : n; return render(); }
   if (act === 'filter') { state.filter = state.filter === D.f && D.f !== 'all' ? 'all' : D.f; return render(); }
   if (act === 'star') { const h = repo.get('habit_highlights', D.id); if (h) repo.put('habit_highlights', { id: h.id, starred: !h.starred }); return render(); }
   if (act === 'edithl') { const h = repo.get('habit_highlights', D.id); if (h) hlSheet(h); return; }
   if (act === 'addhl') return hlSheet(null, D.book);
-  if (act === 'editbook') { const bk = repo.get('habit_books', D.id); if (bk) bookSheet(bk); return; }
   if (act === 'parse') return doParse();
   if (act === 'impreset') { state.imp = null; return render(); }
   if (act === 'impon') { readImpInputs(); state.imp.items[+D.i].on = b.checked; return render(); }
   if (act === 'impall') { readImpInputs(); const all = state.imp.items.every(x => x.on); state.imp.items.forEach(x => x.on = !all); return render(); }
   if (act === 'impedit') { readImpInputs(); return impEditSheet(+D.i); }
   if (act === 'impsave') return doImpSave();
-  if (act === 'newhabit') return habitSheet(null);
-  if (act === 'edithabit') return habitSheet(repo.get('habit_items', D.id));
-  if (act === 'unarchive') { repo.put('habit_items', { id: D.id, archived: false, sort_order: items().length }); return render(); }
-  if (act === 'move') { const l = items(); const i = l.findIndex(h => h.id === D.id); const j = i + +D.n; if (i < 0 || j < 0 || j >= l.length) return; [l[i], l[j]] = [l[j], l[i]]; l.forEach((h, k) => { if (h.sort_order !== k) repo.put('habit_items', { id: h.id, sort_order: k }); }); return render(); }
-  if (act === 'addtype') { const v = (document.getElementById('newType')?.value || '').trim(); if (!v) return; const t = SET().exercise_types || []; if (!t.includes(v)) saveSet({ exercise_types: [...t, v] }); return render(); }
-  if (act === 'rmtype') { const t = [...(SET().exercise_types || [])]; t.splice(+D.i, 1); saveSet({ exercise_types: t }); return render(); }
-  if (act === 'ics') { downloadFile('靜心閱讀提醒.ics', makeIcs(), 'text/calendar'); toast('打開下載的檔案，就能加到行事曆'); return; }
+  if (act === 'ics') { downloadFile('靜讀提醒.ics', makeIcs(), 'text/calendar'); toast('打開下載的檔案就能加到行事曆'); return; }
   if (act === 'export') return exportJson();
   if (act === 'setpw') { const pw = document.getElementById('newPw')?.value || ''; if (pw.length < 8) return toast('密碼至少 8 個字');
-    const { error } = await repo.setPassword(pw); if (error) return toast(/same/i.test(error.message || '') ? '和舊密碼一樣' : '密碼沒改成功，等一下再試'); document.getElementById('newPw').value = ''; return toast('密碼已更新，旅行手帳也用這組'); }
-  if (act === 'signout') { if (!confirm('確定登出？')) return; LOCAL.timer = null; saveLocal(); await repo.signOut(); location.hash = ''; return render(); }
+    const { error } = await repo.setPassword(pw); if (error) return toast(/same|different/i.test(error.message || '') ? '和舊密碼一樣' : '密碼沒改成功，等一下再試'); document.getElementById('newPw').value = ''; return toast('密碼改好了，旅行手帳也用這組'); }
+  if (act === 'signout') { if (!confirm('確定登出？')) return; LOCAL.timer = null; saveLocal(); await repo.signOut(); await covers.clear(); location.hash = ''; return render(); }
 });
 document.addEventListener('change', e => {
   const t = e.target;
-  if (t.id === 'setTime') { saveSet({ reading_time: t.value }); toast('已更新'); }
-  if (t.id === 'setMins') { saveSet({ reading_minutes: +t.value }); toast('已更新'); }
+  if (t.id === 'setTime') { saveSet({ reading_time: t.value }); toast('改好了'); }
+  if (t.id === 'setMins') { saveSet({ reading_minutes: +t.value }); toast('改好了'); }
   if (t.id === 'impFile' && t.files && t.files[0]) doParse();
   if (['impTitle', 'impAuthor', 'impDate', 'impBook'].includes(t.id)) readImpInputs();
 });
-document.addEventListener('input', e => {
-  const t = e.target;
-  if (t.id === 'q') { state.q = t.value; const r = document.getElementById('libres'); if (r) r.innerHTML = (state.q || state.filter !== 'all') ? hlResults() : booksHtml(repo.all('habit_books'), highlights()); }
-  if (t.dataset && 'sleep' in t.dataset) { const f = $sheet; const h = hoursBetween(f.querySelector('[name=bed]').value, f.querySelector('[name=wake]').value); const el = document.getElementById('sleepH'); if (el) el.textContent = `共 ${fmtH(h)}`; }
+let composing = false; document.addEventListener('compositionstart', () => composing = true);
+document.addEventListener('compositionend', e => { composing = false; onType(e.target); });
+document.addEventListener('input', e => { if (!composing) onType(e.target); }); // 注音打到一半不重畫
+function onType(t) {
+  if (t.id === 'q') { state.q = t.value; const r = document.getElementById('libres'); if (r) r.innerHTML = (state.q || state.filter !== 'all') ? hlResults() : booksHtml(highlights()); }
+  if (t.id === 'find' && state.find !== t.value) { state.find = t.value; render(); }
+}
+addEventListener('keydown', e => {
+  if (e.key === 'Escape' && sheetOpen()) return closeSheet();
+  if (e.key === 'Enter' && e.target && (e.target.id === 'loginEmail' || e.target.id === 'loginPw')) { e.preventDefault(); authAct(login.link ? 'sendlink' : 'pwlogin'); }
 });
-addEventListener('keydown', e => { if (e.key !== 'Enter') return; const id = e.target && e.target.id;
-  if (id === 'loginEmail' || id === 'loginPw') { e.preventDefault(); authAct(login.link ? 'sendlink' : 'pwlogin'); }
-  if (id === 'newType') { e.preventDefault(); document.querySelector('[data-act=addtype]')?.click(); } });
+let rsz = null, lastW = innerWidth; addEventListener('resize', () => { if (innerWidth === lastW) return; lastW = innerWidth; clearTimeout(rsz); rsz = setTimeout(() => { if (state.tab === 'shelf') render(); }, 120); });
 
 /* ================= 畫面 ================= */
 const syncNote = () => { const s = repo.status, n = repo.pending;
-  if (s === 'signedout') return '';
-  if (s === 'none') return `雲端元件沒載入，先顯示這台裝置上次同步的資料。${n ? `有 ${n} 筆修改等連上後上傳。` : ''}`;
+  if (s === 'none') return `雲端元件沒載入，先顯示這台裝置上次的資料。${n ? `有 ${n} 筆修改等連上後上傳。` : ''}`;
   if (s === 'slow' || s === 'offline') return `雲端暫時連不上，先顯示這台裝置上次的資料${n ? `，有 ${n} 筆修改等連上後上傳` : ''}。`;
-  if (n && s === 'live') return `有 ${n} 筆修改正在上傳。`;
   return ''; };
-function drawSync() { const el = document.getElementById('sync'); const t = syncNote(); el.textContent = t; el.hidden = !t; }
-let lastHash = null;
+function drawSync() { const el = document.getElementById('sync'), t = syncNote(); el.textContent = t; el.hidden = !t; }
+let lastHash = null, firstDraw = true;
 function render() {
-  const [h, arg] = decodeURIComponent(location.hash.slice(1)).split(':'); state.tab = V[h] ? h : 'today';
-  drawTabs(); drawSync();
-  if (repo.status === 'signedout') { $view.innerHTML = loginView(); document.getElementById('tabs').style.display = 'none'; return; }
-  document.getElementById('tabs').style.display = '';
-  if (!repo.synced && !repo.all('habit_items').length) { $view.innerHTML = repo.status === 'none' ? '<div class="card empty">雲端元件沒載入，請確認網路後重新打開</div>' : '<div class="card empty">正在載入…</div>'; return; }
-  const ae = document.activeElement; const keep = ae && ae.id && $view.contains(ae) && /INPUT|TEXTAREA|SELECT/.test(ae.tagName) ? { id: ae.id, s: ae.selectionStart, e: ae.selectionEnd } : null;
+  let [h, arg] = decodeURIComponent(location.hash.slice(1)).split(':'); if (h === 'read') h = 'quiet'; state.tab = V[h] ? h : 'shelf';
+  drawTabs(); drawSync(); const tabs = document.getElementById('tabs');
+  if (repo.status === 'signedout') { $view.innerHTML = loginView(); tabs.hidden = true; return; }
+  tabs.hidden = false;
+  if (!repo.synced && !repo.known) { $view.innerHTML = repo.status === 'none' || repo.status === 'slow' ? '<div class="card empty">現在連不上雲端，確認網路後再打開一次</div>' : `<div style="height:46px"></div>${sceneSvg()}<div class="case">${shelf('<div class="books" style="align-items:center;justify-content:center"><p class="cap">正在把書拿出來</p></div>')}</div>`; return; }
+  const ae = document.activeElement, keep = ae && ae.id && $view.contains(ae) && /INPUT|TEXTAREA|SELECT/.test(ae.tagName) ? { id: ae.id, v: ae.value, s: ae.selectionStart, e: ae.selectionEnd } : null;
   $view.innerHTML = V[state.tab](arg);
-  if (keep) { const el = document.getElementById(keep.id); if (el) { el.focus(); try { el.setSelectionRange(keep.s, keep.e); } catch (e) {} } }
-  if (location.hash !== lastHash) { lastHash = location.hash; scrollTo(0, 0); }
-  hydratePhotos();
+  if (keep) { const el = document.getElementById(keep.id); if (el) { if (keep.id === 'newPw') el.value = keep.v; el.focus({ preventScroll: true }); try { el.setSelectionRange(keep.s, keep.e); } catch (e) {} } }
+  if (!firstDraw && location.hash === lastHash) $view.classList.add('still'); else $view.classList.remove('still');
+  if (location.hash !== lastHash) { const back = String(lastHash || '').startsWith('#book') && state.tab === state.from; lastHash = location.hash; scrollTo(0, back ? state.top : 0); if (back) state.from = null; }
+  firstDraw = false; hydratePhotos();
 }
-addEventListener('hashchange', () => { if (!location.hash.startsWith('#import')) { /* 離開匯入頁時保留草稿，回來還在 */ } render(); });
+addEventListener('hashchange', () => { if (sheetOpen() && !sheetCtx?.busy) { $wrap.classList.remove('open'); document.documentElement.classList.remove('lock'); sheetCtx = null; } render(); });
 let liveH = null;
-repo.onChange(() => { drawSync(); clearTimeout(liveH); liveH = setTimeout(() => { if (sheetCtx) return; const ae = document.activeElement; if (ae && $view.contains(ae) && /INPUT|TEXTAREA|SELECT/.test(ae.tagName) && ae.type !== 'checkbox') return; render(); }, 150); });
-// 過了午夜自動換成新的一天
-let lastDay = today(); setInterval(() => { if (today() !== lastDay) { lastDay = today(); state.day = null; if (!sheetCtx) render(); } }, 60000);
-render();
+repo.onChange(() => { clearTimeout(liveH); liveH = setTimeout(() => {
+  drawSync(); if (sheetOpen() || composing) return; const a = document.activeElement; if (a && $view.contains(a) && /INPUT|TEXTAREA/.test(a.tagName) && repo.status !== 'signedout' && a.id !== 'find' && a.id !== 'q') return; render(); }, 60); });
+repo.onSynced(() => covers.sync());
+let curDay = today(); setInterval(() => { if (today() !== curDay) { curDay = today(); if (!sheetOpen()) render(); } }, 60000);
+render(); covers.load();
+
+/* 有新版就自己換：等表單關掉、沒有在打字、沒有在計時才重新整理。app-version 和 sw.js 的快取版本要一起加 1 */
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  const VER = d => (d.match(/name="app-version" content="(\d+)"/) || [])[1], mine = document.querySelector('meta[name=app-version]').content; let swapT = null;
+  const swap = async () => { try { let v = 0;
+    for (const k of await caches.keys()) { if (!k.startsWith('ht-')) continue; const r = await (await caches.open(k)).match('./'); if (r) v = Math.max(v, +VER(await r.text()) || 0); }
+    if (v <= +mine || sessionStorage.getItem('ht-swap') === String(v) || swapT) return;
+    swapT = setInterval(() => { const a = document.activeElement; if (sheetOpen() || timer() || (a && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName))) return; clearInterval(swapT); sessionStorage.setItem('ht-swap', v); location.reload(); }, 800); } catch (e) {} };
+  navigator.serviceWorker.addEventListener('controllerchange', swap);
+  addEventListener('load', () => navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(g => { document.addEventListener('visibilitychange', () => { if (!document.hidden) g.update().catch(() => {}); }); }).catch(() => {}));
 }
-if ('serviceWorker' in navigator && location.protocol === 'https:') addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
 </script>
 </body>
 </html>

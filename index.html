@@ -9,7 +9,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="閱讀書架">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="app-version" content="3">
+<meta name="app-version" content="4">
 <title>閱讀書架</title>
 <script>
 /* 外觀：auto 跟著手機、light、dark，只記在這台裝置；放最前面，開啟時才不會閃一下 */
@@ -113,7 +113,7 @@ h3{font-size:16px;line-height:1.4;margin:0;font-weight:600}
 .shelf:first-child{border-radius:13px 13px 0 0}
 .shelf:last-child{border-radius:0 0 13px 13px}.shelf:only-child{border-radius:13px}.shelf:last-child .board{border-radius:0 0 12px 12px}
 .books{display:flex;align-items:flex-end;gap:13px;padding:20px 14px 0;min-height:158px}
-.books.sps{gap:3px;padding:18px 12px 0;min-height:178px}
+.books.sps{gap:3px;padding:18px 12px 0;min-height:200px}
 .board{height:15px;background:linear-gradient(var(--board) 9px,var(--edge) 9px);position:relative;box-shadow:0 5px 9px -4px light-dark(#6b543026,#0007)}
 .tag{position:absolute;left:14px;top:1px;transform:translateY(-1px);z-index:2;background:var(--card);border-radius:4px 4px 9px 9px;padding:3px 11px 4px;font-size:13px;line-height:1.35;color:var(--sub);box-shadow:0 1px 3px light-dark(#5a4f3a2e,#0006);white-space:nowrap}
 .tag b{color:var(--ink);font-weight:600}
@@ -626,7 +626,7 @@ function coverRows(list, seed) {
     rows.push(`<div class="books" style="--n:${n}">${r.map(b => `<span class="slot">${bk(b, { tag: 'button', attrs: 'type="button" ' + linkTo(b) })}</span>`).join('')}${r.length < n ? PROPS[(seed + rows.length) % PROPS.length] : ''}</div>`); }
   return rows;
 }
-const spineOf = b => { const h = hashN(b.id + b.title); const px = [...b.title].reduce((n, c) => n + (c.charCodeAt(0) > 255 ? 13.6 : 7.6), 0); return { w: 27 + h % 12, h: Math.round(Math.min(160, Math.max(114, px + 52 + (h >> 4) % 22))) }; };
+const spineOf = b => { const h = hashN(b.id + b.title); const px = [...b.title].reduce((n, c) => n + (c.charCodeAt(0) > 255 ? 13.6 : 7.6), 0); return { w: 27 + h % 12, h: Math.round(Math.min(182, Math.max(116, px + 60 + (h >> 4) % 18))) }; };
 function spineRows(list, seed) {
   const W = shelfWidth() - 24, rows = []; let r = [], x = 0;
   const flush = last => { if (!r.length) return; const left = W - x; const lean = r.length > 2 && left > 46;
